@@ -10,5 +10,5 @@ const { period, class: className } = Astro.props;
 ---
 
 <span class={className}>
-  <time datetime={period.start}>{period.startLabel}</time>{period.endLabel && (<><span aria-hidden="true"> — </span><span class="sr-only"> to </span>{period.end ? <time datetime={period.end}>{period.endLabel}</time> : <span>{period.endLabel}</span>}</>)}
+  <time datetime={period.start}>{period.startLabel}</time>{period.endLabel && (<><span aria-hidden="true"> – </span><span class="sr-only"> to </span>{period.end ? <time datetime={period.end}>{period.endLabel}</time> : <span>{period.endLabel}</span>}</>)}
 </span>

@@ -15,8 +15,21 @@ import SectionHead from "./SectionHead.astro";
             class:list={["project-card", { "project-card--featured": project.featured }]}
             aria-labelledby={`project-title-${project.id}`}
             data-project-id={project.id}
-            data-demo-src={project.demo?.src ?? ""}
+            data-monitor-src={project.media.src}
+            data-monitor-type={project.media.type}
           >
+            <figure class="project-card__media">
+              <img
+                src={project.media.type === "video" ? project.media.poster ?? project.media.src : project.media.src}
+                alt={project.media.alt}
+                width="960"
+                height="540"
+                loading="lazy"
+                decoding="async"
+              />
+              {project.media.type === "video" && <span class="project-card__media-tag">Demo video</span>}
+            </figure>
+
             <div class="project-card__top">
               <span class="project-card__num" aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
@@ -39,14 +52,13 @@ import SectionHead from "./SectionHead.astro";
             <h3 class="project-card__name" id={`project-title-${project.id}`}>
               {project.name}
             </h3>
-            <p class="project-card__desc">{project.description}</p>
+            <p class="project-card__tagline">{project.tagline}</p>
 
-            {project.highlight && (
-              <p class="project-card__highlight">
-                <span class="project-card__highlight-label">Highlight</span>
-                {project.highlight}
-              </p>
-            )}
+            <ul class="project-card__highlights" role="list">
+              {project.highlights.map((highlight) => (
+                <li>{highlight}</li>
+              ))}
+            </ul>
 
             <ul class="tech-list" role="list" aria-label={`Technologies used in ${project.name}`}>
               {project.tech.map((tech) => (
@@ -92,13 +104,13 @@ import SectionHead from "./SectionHead.astro";
                     poster={project.demo.poster}
                     width="1280"
                     height="720"
-                    aria-label={`${project.name} demo — silent screen recording`}
+                    aria-label={`${project.name} demo, silent screen recording`}
                   >
                     <source src={project.demo.src} type="video/mp4" />
                     Your browser does not support the video element.{" "}
                     <a href={project.demo.src}>Download the {project.name} demo (MP4)</a>.
                   </video>
-                  <p class="demo__note">Silent screen recording — visual demo, no audio.</p>
+                  <p class="demo__note">Silent screen recording. Visual demo, no audio.</p>
                 </div>
               </details>
             )}

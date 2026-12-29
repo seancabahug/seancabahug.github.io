@@ -30,6 +30,13 @@ import SectionHead from "./SectionHead.astro";
                   ))}
                 </ul>
               )}
+              {entry.skills.length > 0 && (
+                <ul class="timeline__skills" role="list" aria-label={`Skills applied as ${entry.role} at ${entry.company}`}>
+                  {entry.skills.map((skill) => (
+                    <li>{skill}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           </li>
         ))

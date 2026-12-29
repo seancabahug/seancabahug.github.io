@@ -24,11 +24,11 @@ export interface HomelabHighlightPoint {
 }
 
 export const homelab = {
-  name: "Homelab Revamp",
-  subtitle: "Segmented, infrastructure-as-code home datacenter",
+  name: "Home Datacenter",
+  subtitle: "Segmented, infrastructure-as-code private cloud",
   eyebrow: "FEATURED INFRASTRUCTURE PROJECT · 2026",
   summary:
-    "I rebuilt my two-node Proxmox homelab from a flat, hand-managed LAN into a segmented, infrastructure-as-code platform — with isolated network zones, automated DNS and TLS, encrypted backups, and a tested path for every change.",
+    "I rebuilt my two-node Proxmox homelab from a flat, hand-managed LAN into a segmented, infrastructure-as-code platform, with isolated network zones, automated DNS and TLS, encrypted backups, and a tested path for every change.",
   context:
     "The cluster runs self-hosted game servers, Jellyfin media, a media automation stack, internal dashboards, and supporting services across a compact Dell Optiplex node and a QuickSync-capable HP ProDesk node. The old flat-LAN setup had grown organically: an unauthenticated Docker API was reachable on TCP 2375, duplicate proxy and Portainer instances had accumulated, disks were under pressure, DNS and firewall rules were hand-managed, and there were no cluster backup jobs. The revamp treats the whole estate as a designed, testable system: clear network trust boundaries, declarative infrastructure, encrypted secrets, automated delivery checks, and a restore path that has actually been exercised.",
   startingPoints: [
@@ -60,10 +60,10 @@ export const homelab = {
     },
     {
       title: "Tested before rollout",
-      text: "Every phase ran end-to-end against disposable Proxmox and OPNsense replicas first — including firewall behaviour, WireGuard routing, restic restore, and real game-world recovery.",
+      text: "Every phase ran end-to-end against disposable Proxmox and OPNsense replicas first, including firewall behaviour, WireGuard routing, restic restore, and real game-world recovery.",
     },
   ] satisfies HomelabHighlightPoint[],
-  role: "Sole architect and implementer — network design, Proxmox/OPNsense/Cloudflare/IaC implementation, Ansible roles, backups, testing, and documentation",
+  role: "Sole architect and implementer: network design, Proxmox/OPNsense/Cloudflare/IaC implementation, Ansible roles, backups, testing, and documentation",
   timeline: "2026",
   platform: "Two-node Proxmox VE 9.x cluster · Debian 13 guests · OPNsense 26.7 · TP-Link ER605 gateway",
   privacyNote:
@@ -71,7 +71,7 @@ export const homelab = {
   highlight: {
     title: "Infrastructure as code with a real end-to-end proof",
     summary:
-      "The finished estate is declarative and testable. Three independent OpenTofu roots manage Proxmox, OPNsense, and Cloudflare with separate blast radii and pinned providers; Ansible configures every guest from templated roles; SOPS + age keeps secrets encrypted at rest; and GitHub Actions runs CI plus a daily drift check. Before rollout, the full ten-phase plan was exercised against disposable containerized Proxmox and OPNsense replicas — not just planned on paper.",
+      "The finished estate is declarative and testable. Three independent OpenTofu roots manage Proxmox, OPNsense, and Cloudflare with separate blast radii and pinned providers; Ansible configures every guest from templated roles; SOPS + age keeps secrets encrypted at rest; and GitHub Actions runs CI plus a daily drift check. Before rollout, the full ten-phase plan was exercised against disposable containerized Proxmox and OPNsense replicas, not just planned on paper.",
     metrics: [
       { value: "10 / 10", label: "plan phases proven locally end-to-end" },
       { value: "16", label: "E2E harness steps · 39 PASS / 0 FAIL" },
@@ -83,7 +83,7 @@ export const homelab = {
     {
       area: "Network trust boundaries",
       before: "Flat LAN with guests sharing one broadcast domain; permissive Proxmox node rules and broken cluster rules.",
-      after: "Five routed zones — LAN, MGMT, SVC, DMZ, WG-ADMIN — with OPNsense enforcing cross-zone policy and Proxmox guest firewalls covering intra-VLAN traffic.",
+      after: "Five routed zones (LAN, MGMT, SVC, DMZ, WG-ADMIN) with OPNsense enforcing cross-zone policy and Proxmox guest firewalls covering intra-VLAN traffic.",
     },
     {
       area: "Container management",
@@ -98,7 +98,7 @@ export const homelab = {
     {
       area: "TLS & ingress",
       before: "Two Nginx Proxy Manager instances; per-service certificate handling.",
-      after: "Zone-specific Caddy proxies — internal Caddy fronting every user-facing UI with a wildcard ACME cert, public Caddy terminating all public names with Proxy Protocol v2 for the relay path and Cloudflare Tunnel for the panel.",
+      after: "Zone-specific Caddy proxies: internal Caddy fronting every user-facing UI with a wildcard ACME cert, public Caddy terminating all public names with Proxy Protocol v2 for the relay path and Cloudflare Tunnel for the panel.",
     },
     {
       area: "Remote access",
@@ -207,7 +207,7 @@ export const homelab = {
     {
       title: "Backup, restore & continuity",
       summary:
-        "Backups are encrypted, scheduled, application-aware, and periodically proven by restore — not just configured.",
+        "Backups are encrypted, scheduled, application-aware, and periodically proven by restore, not just configured.",
       points: [
         "restic REST server on a new ext4 LV carved from the QuickSync node's 3 TB HDD, exposed as Proxmox directory storage with verified free extents before sizing.",
         "Scope is config + application data: Pterodactyl worlds prioritized, CouchDB and service data included, OpenTofu state included; OMV bulk data, Jellyfin media, and Docker images excluded.",

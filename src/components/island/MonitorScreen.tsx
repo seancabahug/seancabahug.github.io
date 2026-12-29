@@ -37,15 +37,22 @@ const fragmentShader = /* glsl */ `
     vec4 img2 = texture2D(uTexture2, uvDisplaced2);
     vec4 mixed = mix(img1, img2, uProgress);
 
-    float gamma = 0.6;
+    float gamma = 0.7;
     vec4 gammaCorrected = pow(mixed, vec4(1.0 / gamma));
     gl_FragColor = gammaCorrected;
   }
 `;
 
+type MonitorSource = { type: "image" | "video"; src: string };
+
 interface VideoEntry {
   video: HTMLVideoElement;
   texture: THREE.VideoTexture;
+}
+
+interface ImageEntry {
+  texture: THREE.Texture | null;
+  loading: boolean;
 }
 
 interface MonitorState {
@@ -53,7 +60,18 @@ interface MonitorState {
   previous: THREE.Texture;
   progress: number;
   animating: boolean;
-  activeSrc: string | null;
+  activeKey: string | null;
+}
+
+function sourceKey(source: MonitorSource | null): string | null {
+  return source ? `${source.type}:${source.src}` : null;
+}
+
+function configureTexture(texture: THREE.Texture): THREE.Texture {
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
 }
 
 function createVideoEntry(src: string): VideoEntry {
@@ -65,7 +83,7 @@ function createVideoEntry(src: string): VideoEntry {
   video.preload = "auto";
 
   const texture = new THREE.VideoTexture(video);
-  texture.colorSpace = THREE.SRGBColorSpace;
+  configureTexture(texture);
   texture.minFilter = THREE.LinearFilter;
   texture.magFilter = THREE.LinearFilter;
   texture.generateMipmaps = false;
@@ -76,8 +94,11 @@ function createVideoEntry(src: string): VideoEntry {
 export default function MonitorScreen() {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
   const videosRef = useRef(new Map<string, VideoEntry>());
+  const imagesRef = useRef(new Map<string, ImageEntry>());
+  const loaderRef = useRef(new THREE.TextureLoader());
+  const activeKeyRef = useRef<string | null>(null);
   const invalidate = useThree((state) => state.invalidate);
-  const [activeSrc, setActiveSrc] = useState<string | null>(null);
+  const [active, setActive] = useState<MonitorSource | null>(null);
 
   const baseTexture = useMemo(() => createMonitorTexture(), []);
   const stateRef = useRef<MonitorState>({
@@ -85,11 +106,62 @@ export default function MonitorScreen() {
     previous: baseTexture,
     progress: 1,
     animating: false,
-    activeSrc: null,
+    activeKey: null,
   });
 
-  // Pick the project card nearest the viewport centre. Only projects with a
-  // demo video supply a data-demo-src value; everything else shows the code screen.
+  const uniforms = useMemo(
+    () => ({
+      uTexture1: { value: baseTexture as THREE.Texture },
+      uTexture2: { value: baseTexture as THREE.Texture },
+      uProgress: { value: 1 },
+    }),
+    [baseTexture]
+  );
+
+  const startTransition = (nextTexture: THREE.Texture) => {
+    const state = stateRef.current;
+    if (nextTexture === state.current) return;
+
+    state.previous = state.current;
+    state.current = nextTexture;
+    state.progress = 0;
+    state.animating = true;
+
+    if (materialRef.current) {
+      materialRef.current.uniforms.uTexture1.value = state.previous;
+      materialRef.current.uniforms.uTexture2.value = state.current;
+      materialRef.current.uniforms.uProgress.value = 0;
+    }
+    invalidate();
+  };
+
+  const ensureImageTexture = (src: string, key: string) => {
+    const existing = imagesRef.current.get(src);
+    if (existing?.texture) {
+      if (activeKeyRef.current === key) startTransition(existing.texture);
+      return;
+    }
+    if (existing?.loading) return;
+
+    imagesRef.current.set(src, { texture: null, loading: true });
+    loaderRef.current.load(
+      src,
+      (texture) => {
+        configureTexture(texture);
+        imagesRef.current.set(src, { texture, loading: false });
+        if (activeKeyRef.current === key) startTransition(texture);
+        invalidate();
+      },
+      undefined,
+      () => {
+        imagesRef.current.set(src, { texture: null, loading: false });
+        if (activeKeyRef.current === key) startTransition(baseTexture);
+        invalidate();
+      }
+    );
+  };
+
+  // Pick the project card nearest the viewport centre.
   useEffect(() => {
     let rafId = 0;
 
@@ -100,6 +172,10 @@ export default function MonitorScreen() {
       let bestDistance = Infinity;
 
       for (const card of cards) {
+        const type = card.dataset.monitorType;
+        const src = card.dataset.monitorSrc;
+        if (!src || (type !== "image" && type !== "video")) continue;
+
         const rect = card.getBoundingClientRect();
         if (rect.bottom <= 0 || rect.top >= window.innerHeight) continue;
         const distance = Math.abs((rect.top + rect.bottom) / 2 - centre);
@@ -109,8 +185,17 @@ export default function MonitorScreen() {
         }
       }
 
-      const next = best?.dataset.demoSrc || null;
-      setActiveSrc((previous) => (previous === next ? previous : next));
+      const type = best?.dataset.monitorType;
+      const src = best?.dataset.monitorSrc;
+      const next: MonitorSource | null =
+        src && (type === "image" || type === "video") ? { type, src } : null;
+
+      setActive((previous) => {
+        if ((previous?.type ?? null) === (next?.type ?? null) && (previous?.src ?? null) === (next?.src ?? null)) {
+          return previous;
+        }
+        return next;
+      });
     };
 
     const onScroll = () => {
@@ -132,49 +217,34 @@ export default function MonitorScreen() {
     };
   }, []);
 
-  const uniforms = useMemo(
-    () => ({
-      uTexture1: { value: baseTexture as THREE.Texture },
-      uTexture2: { value: baseTexture as THREE.Texture },
-      uProgress: { value: 1 },
-    }),
-    [baseTexture]
-  );
-
   // Swap the desired monitor source and start a wipe transition.
   useEffect(() => {
-    const state = stateRef.current;
-    if (activeSrc === state.activeSrc) return;
-    state.activeSrc = activeSrc;
+    const key = sourceKey(active);
+    if (key === activeKeyRef.current) return;
+    activeKeyRef.current = key;
+    stateRef.current.activeKey = key;
 
-    let nextTexture: THREE.Texture = baseTexture;
+    if (!active) {
+      startTransition(baseTexture);
+      return;
+    }
 
-    if (activeSrc) {
-      let entry = videosRef.current.get(activeSrc);
+    if (active.type === "video") {
+      let entry = videosRef.current.get(active.src);
       if (!entry) {
-        entry = createVideoEntry(activeSrc);
-        videosRef.current.set(activeSrc, entry);
+        entry = createVideoEntry(active.src);
+        videosRef.current.set(active.src, entry);
       }
       void entry.video.play().catch(() => {
         // Muted inline video normally autoplays; keep the last frame if blocked.
       });
-      nextTexture = entry.texture;
+      startTransition(entry.texture);
+      return;
     }
 
-    if (nextTexture === state.current) return;
-
-    state.previous = state.current;
-    state.current = nextTexture;
-    state.progress = 0;
-    state.animating = true;
-
-    if (materialRef.current) {
-      materialRef.current.uniforms.uTexture1.value = state.previous;
-      materialRef.current.uniforms.uTexture2.value = state.current;
-      materialRef.current.uniforms.uProgress.value = 0;
-    }
-    invalidate();
-  }, [activeSrc, baseTexture, invalidate]);
+    ensureImageTexture(active.src, key!);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, baseTexture, invalidate]);
 
   // Animate the wipe and keep rendering while a video texture is playing.
   useFrame((_, delta) => {
@@ -216,6 +286,7 @@ export default function MonitorScreen() {
 
   useEffect(() => {
     const videos = videosRef.current;
+    const images = imagesRef.current;
     return () => {
       for (const entry of videos.values()) {
         entry.video.pause();
@@ -224,6 +295,10 @@ export default function MonitorScreen() {
         entry.texture.dispose();
       }
       videos.clear();
+      for (const entry of images.values()) {
+        entry.texture?.dispose();
+      }
+      images.clear();
       baseTexture.dispose();
     };
   }, [baseTexture]);

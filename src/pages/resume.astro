@@ -15,8 +15,8 @@ import {
 ---
 
 <BaseLayout
-  title="Résumé — Sean Cabahug"
-  description="Résumé for Sean Cabahug, Software Engineer at State Farm and full-stack developer based in Arizona."
+  title="Résumé | Sean Cabahug"
+  description="Résumé for Sean Cabahug, Software Engineer at State Farm in Arizona, building full-stack, AI, VR, and infrastructure systems."
   ogType="profile"
 >
   <div class="resume container">
@@ -29,7 +29,7 @@ import {
       <header class="resume__head">
         <p class="eyebrow">RÉSUMÉ</p>
         <h1 id="resume-name">{site.name}</h1>
-        <p class="resume__role">Software Engineer at State Farm · Full-Stack Developer · Arizona</p>
+        <p class="resume__role">Software Engineer at State Farm · Full-Stack, AI, VR &amp; Infrastructure · Arizona</p>
         <ul class="resume__contact" role="list">
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
           <li><ExternalLink href={site.github}>github.com/seancabahug</ExternalLink></li>
@@ -47,7 +47,7 @@ import {
               <li class="resume-entry">
                 <div class="resume-entry__head">
                   <h3 class="resume-entry__role">
-                    {entry.role} <span class="resume-entry__org">— {entry.company}</span>
+                    {entry.role} <span class="resume-entry__org">· {entry.company}</span>
                   </h3>
                   <p class="resume-entry__dates">
                     {entry.periods.map((period, index) => (
@@ -66,6 +66,7 @@ import {
                     ))}
                   </ul>
                 )}
+                <p class="resume-entry__skills"><strong>Skills:</strong> {entry.skills.join(" · ")}</p>
               </li>
             ))
           }
@@ -126,7 +127,7 @@ import {
                 </p>
                 <div>
                   <p class="resume-entry__award">
-                    <strong>{award.event}</strong> — {award.result}
+                    <strong>{award.event}</strong>: {award.result}
                   </p>
                   {award.details && <p class="resume-entry__desc">{award.details}</p>}
                   {award.proof && (
@@ -166,7 +167,7 @@ import {
                 </p>
                 <div>
                   <p class="resume-entry__award">
-                    <strong>{item.credential}</strong> — {item.school}
+                    <strong>{item.credential}</strong> at {item.school}
                   </p>
                   {item.note && <p class="resume-entry__desc">{item.note}</p>}
                 </div>

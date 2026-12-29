@@ -947,6 +947,26 @@ main:focus {
   background: var(--coral);
 }
 
+.timeline__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.timeline__skills li {
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 @media (min-width: 768px) {
   .timeline {
     --timeline-gap: 48px;
@@ -1021,26 +1041,45 @@ main:focus {
   border-color: var(--border-interactive);
 }
 
-.project-card__highlight {
-  max-width: 72ch;
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-left: 2px solid var(--coral);
-  background: rgb(242 183 125 / 7%);
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.6;
+.project-card__media {
+  position: relative;
+  margin: 0 0 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-media);
+  background: #111;
 }
 
-.project-card__highlight-label {
-  display: block;
-  margin-bottom: 4px;
+.project-card__media img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: 280px;
+  object-fit: cover;
+  transition: transform 400ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .project-card:hover .project-card__media img {
+    transform: scale(1.015);
+  }
+}
+
+.project-card__media-tag {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: rgb(30 30 30 / 82%);
+  color: var(--peach);
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
   text-transform: uppercase;
-  color: var(--coral);
 }
 
 .project-card__top {
@@ -1087,10 +1126,39 @@ main:focus {
   letter-spacing: -0.01em;
 }
 
-.project-card__desc {
+.project-card__tagline {
   max-width: 65ch;
-  margin-top: 10px;
+  margin-top: 8px;
+  color: var(--peach);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.project-card__highlights {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card__highlights li {
+  position: relative;
+  padding-left: 16px;
   color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.project-card__highlights li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--coral);
 }
 
 .tech-list {
@@ -1689,6 +1757,17 @@ main:focus {
   font-size: 14px;
 }
 
+.resume-entry__skills {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.resume-entry__skills strong {
+  color: var(--text);
+}
+
 .resume-bullets {
   display: flex;
   flex-direction: column;
@@ -1934,6 +2013,8 @@ main:focus {
   .resume-entry__org,
   .resume-entry__dates,
   .resume-entry__desc,
+  .resume-entry__skills,
+  .resume-entry__skills strong,
   .resume-bullets,
   .resume-skills dt,
   .resume-skills dd {
@@ -1986,7 +2067,8 @@ main:focus {
 
   .resume-entry__desc,
   .resume-entry__award,
-  .resume-entry__links {
+  .resume-entry__links,
+  .resume-entry__skills {
     margin-top: 2px;
   }
 
