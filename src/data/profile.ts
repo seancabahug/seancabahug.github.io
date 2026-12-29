@@ -14,14 +14,22 @@ export interface Period {
   end?: string;
 }
 
+export type EducationEraId = "high-school" | "college";
+
 export interface ExperienceEntry {
   company: string;
   role: string;
   periods: Period[];
   current?: boolean;
+  era?: EducationEraId;
   bullets: string[];
   skills: string[];
 }
+
+export const educationEras: Array<{ id: EducationEraId; label: string; range: string }> = [
+  { id: "high-school", label: "High school", range: "2018 – Spring 2022" },
+  { id: "college", label: "College", range: "Fall 2022 – Spring 2026" },
+];
 
 export interface ProjectDemo {
   src: string;
@@ -144,6 +152,7 @@ export const experience: ExperienceEntry[] = [
       { startLabel: "May 2024", start: "2024-05", endLabel: "Jun 2026", end: "2026-06" },
       { startLabel: "May 2023", start: "2023-05", endLabel: "Aug 2023", end: "2023-08" },
     ],
+    era: "college",
     bullets: [
       "Built an internal Backstage plugin that replaced a manual remote-repository request workflow for State Farm developers, removing friction from the developer-tooling experience.",
       "Shipped a REST API as a serverless AWS application, codifying deployments with Terraform to make releases repeatable and easier to operate.",
@@ -168,6 +177,7 @@ export const experience: ExperienceEntry[] = [
     company: "Robotics Club",
     role: "Software Engineer",
     periods: [{ startLabel: "2018", start: "2018", endLabel: "2022", end: "2022" }],
+    era: "high-school",
     bullets: [
       "Led robot-code development and integration, coordinating the team's codebase so features shipped cleanly through the season.",
       "Taught robotics programming and computer-science fundamentals to under-resourced learners, helping them build working robot code from scratch.",

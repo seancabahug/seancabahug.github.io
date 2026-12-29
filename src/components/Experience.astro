@@ -1,17 +1,31 @@
 ---
-import { experience } from "../data/profile";
+import { educationEras, experience } from "../data/profile";
 import DateRange from "./DateRange.astro";
 import SectionHead from "./SectionHead.astro";
+
+const eraLabels = Object.fromEntries(educationEras.map((era) => [era.id, era.label]));
 ---
 
 <section id="experience" class="section" aria-labelledby="experience-title">
   <div class="container">
     <SectionHead eyebrow="01 / EXPERIENCE" title="Experience" id="experience-title" />
 
+    <ul class="timeline__eras" role="list" aria-label="Education periods">
+      {
+        educationEras.map((era) => (
+          <li class={`timeline__era-item timeline__era-item--${era.id}`}>
+            <span class="timeline__era-dot" aria-hidden="true" />
+            <span class="timeline__era-label">{era.label}</span>
+            <span class="timeline__era-range">{era.range}</span>
+          </li>
+        ))
+      }
+    </ul>
+
     <ol class="timeline" role="list">
       {
         experience.map((entry) => (
-          <li class="timeline__item">
+          <li class:list={["timeline__item", entry.era && `timeline__item--${entry.era}`]}>
             <div class="timeline__dates">
               {entry.periods.map((period) => (
                 <p class="timeline__date">
@@ -19,6 +33,7 @@ import SectionHead from "./SectionHead.astro";
                 </p>
               ))}
               {entry.current && <p class="timeline__current">Current</p>}
+              {entry.era && <p class="timeline__era-tag">{eraLabels[entry.era]}</p>}
             </div>
             <div class="timeline__content">
               <h3 class="timeline__role">{entry.role}</h3>
