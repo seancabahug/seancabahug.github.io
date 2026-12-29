@@ -1814,7 +1814,7 @@ main:focus {
     display: none;
   }
 
-  .hero__scene {
+  .desk-stage {
     display: none !important;
   }
 
@@ -1886,7 +1886,7 @@ main:focus {
   .site-header,
   .site-footer,
   .skip-link,
-  .hero__scene,
+  .desk-stage,
   .demo,
   .no-print,
   .resume__toolbar {
