@@ -1,0 +1,767 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { homelab as h } from "../../data/homelab";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  name: "Homelab Revamp — Segmented, infrastructure-as-code home datacenter",
+  description: h.summary,
+  url: "https://seancabahug.com/projects/homelab/",
+  dateCreated: "2026",
+  datePublished: "2026-12",
+  creator: { "@type": "Person", name: "Sean Cabahug" },
+  keywords:
+    "Proxmox VE, OpenTofu, Ansible, OPNsense, BIND9, Caddy, Cloudflare, WireGuard, Portainer, restic, SOPS, homelab, infrastructure as code",
+};
+---
+
+<BaseLayout
+  title="Homelab Revamp — Infrastructure-as-Code Home Datacenter | Sean Cabahug"
+  description={h.summary}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="case-study">
+    <div class="container">
+      <a class="case-study__back" href="/#projects">
+        <span aria-hidden="true">←</span> Back to projects
+      </a>
+
+      <header class="case-study__hero">
+        <p class="eyebrow">{h.eyebrow}</p>
+        <h1 class="case-study__title">{h.name}</h1>
+        <p class="case-study__subtitle">{h.subtitle}</p>
+        <p class="case-study__summary">{h.summary}</p>
+        <p class="case-study__highlight-line">
+          <strong>Infrastructure as code with a real end-to-end proof.</strong> Three pinned OpenTofu roots, role-based
+          Ansible automation, SOPS/age secrets, CI + daily drift checks, and a disposable-replica harness that exercised
+          all ten plan phases before rollout.
+        </p>
+        <div class="metrics" role="list" aria-label="Delivery metrics">
+          {
+            h.highlight.metrics.map((metric) => (
+              <div class="metric" role="listitem">
+                <span class="metric__value">{metric.value}</span>
+                <span class="metric__label">{metric.label}</span>
+              </div>
+            ))
+          }
+        </div>
+      </header>
+
+      <section class="case-study__section" aria-labelledby="context-title">
+        <div class="case-study__section-head">
+          <p class="eyebrow">01 / CONTEXT</p>
+          <h2 id="context-title">From an ad-hoc cluster to a designed estate</h2>
+        </div>
+        <p class="case-study__prose">{h.context}</p>
+
+        <div class="glance">
+          <div class="glance__row">
+            <dt>Role</dt>
+            <dd>{h.role}</dd>
+          </div>
+          <div class="glance__row">
+            <dt>Timeline</dt>
+            <dd>{h.timeline}</dd>
+          </div>
+          <div class="glance__row">
+            <dt>Platform</dt>
+            <dd>{h.platform}</dd>
+          </div>
+          <div class="glance__row">
+            <dt>Delivery</dt>
+            <dd>OpenTofu · Ansible · SOPS + age · GitHub Actions CI/drift · local E2E harness</dd>
+          </div>
+        </div>
+
+        <div class="table-wrap" role="region" aria-label="Before and after the revamp" tabindex="0">
+          <table class="before-after">
+            <thead>
+              <tr>
+                <th scope="col">Area</th>
+                <th scope="col">Before</th>
+                <th scope="col">After</th>
+              </tr>
+            </thead>
+            <tbody>
+              {h.beforeAfter.map((row) => (
+                <tr>
+                  <th scope="row">{row.area}</th>
+                  <td>{row.before}</td>
+                  <td class="before-after__after">{row.after}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-study__section" aria-labelledby="architecture-title">
+        <div class="case-study__section-head">
+          <p class="eyebrow">02 / FINISHED ARCHITECTURE</p>
+          <h2 id="architecture-title">Five zones, clear trust boundaries</h2>
+        </div>
+        <p class="case-study__prose">
+          OPNsense sits behind the ISP gateway and routes between the segmented VLAN zones. The gateway stays the LAN
+          default gateway and DHCP server; a single static route sends the routed estate to OPNsense. Cross-zone policy
+          lives in OPNsense, while Proxmox guest firewalls cover traffic that never leaves a VLAN.
+        </p>
+
+        <div class="zones" aria-label="Network zones and guest placement">
+          {
+            h.zones.map((zone) => (
+              <section class={`zone zone--${zone.tone}`} aria-labelledby={`zone-${zone.tone}`}>
+                <header class="zone__head">
+                  <h3 id={`zone-${zone.tone}`}>{zone.name}</h3>
+                  <span class="zone__tag">{zone.tag}</span>
+                </header>
+                <p class="zone__role">{zone.role}</p>
+                <ul role="list">
+                  {zone.services.map((service) => (
+                    <li>{service}</li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          }
+        </div>
+
+        <ul class="firewall-notes" role="list">
+          <li><strong>MGMT:</strong> Proxmox and OPNsense management only; reachable from admin LAN, SVC, and WG-ADMIN; no DMZ path in.</li>
+          <li><strong>DMZ:</strong> internet-facing workloads with outbound 80/443 and the relay only; RFC1918 sideways traffic is blocked.</li>
+          <li><strong>SVC → DMZ:</strong> only Portainer server to agents on :9001; <strong>DMZ → SVC:</strong> only DNS and Jellyfin NFS.</li>
+          <li><strong>WG-ADMIN:</strong> split tunnel reaches all routed zones and LAN with DNS through svc-dns.</li>
+        </ul>
+      </section>
+
+      <section class="case-study__section" aria-labelledby="delivery-title">
+        <div class="case-study__section-head">
+          <p class="eyebrow">03 / DELIVERY APPROACH</p>
+          <h2 id="delivery-title">{h.highlight.title}</h2>
+        </div>
+        <div class="highlight-panel">
+          <p class="case-study__prose">{h.highlight.summary}</p>
+          <div class="pipeline" role="list" aria-label="Delivery pipeline">
+            <div class="pipeline__step" role="listitem">
+              <span>01</span>
+              <strong>Model</strong>
+              <p>OpenTofu roots for Proxmox, OPNsense, and Cloudflare with pinned providers and separate local state.</p>
+            </div>
+            <div class="pipeline__step" role="listitem">
+              <span>02</span>
+              <strong>Configure</strong>
+              <p>Ansible roles template BIND9, Caddy, frpc, wg-easy, Portainer, restic, Jellyfin, and hardening.</p>
+            </div>
+            <div class="pipeline__step" role="listitem">
+              <span>03</span>
+              <strong>Protect</strong>
+              <p>SOPS + age for secrets; encrypted restic backups with retention, dumps, checks, and restore drills.</p>
+            </div>
+            <div class="pipeline__step" role="listitem">
+              <span>04</span>
+              <strong>Prove</strong>
+              <p>CI validation, daily drift detection, and the 16-step local E2E harness against disposable replicas.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="case-study__section" aria-labelledby="pillars-title">
+        <div class="case-study__section-head">
+          <p class="eyebrow">04 / HOW IT FITS TOGETHER</p>
+          <h2 id="pillars-title">Every layer of the revamp</h2>
+        </div>
+        <div class="pillars">
+          {
+            h.pillars.map((pillar, index) => (
+              <details class="pillar" open={index === 0}>
+                <summary>
+                  <span class="pillar__num">{String(index + 1).padStart(2, "0")}</span>
+                  <span class="pillar__title">{pillar.title}</span>
+                </summary>
+                <div class="pillar__body">
+                  <p>{pillar.summary}</p>
+                  <ul role="list">
+                    {pillar.points.map((point) => (
+                      <li>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="case-study__section" aria-labelledby="hardware-title">
+        <div class="case-study__section-head">
+          <p class="eyebrow">05 / HARDWARE & STACK</p>
+          <h2 id="hardware-title">Compact hardware, serious platform</h2>
+        </div>
+        <div class="hardware">
+          {
+            h.hardware.map((item) => (
+              <div class="hardware__item">
+                <h3>{item.name}</h3>
+                <p>{item.specs}</p>
+              </div>
+            ))
+          }
+        </div>
+        <ul class="tech-list stack-list" role="list" aria-label="Technology stack">
+          {h.stack.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="case-study__attribution">{h.privacyNote} Source repository is private; the architecture and delivery practices are summarized here.</p>
+      </section>
+
+      <a class="case-study__back case-study__back--bottom" href="/#projects">
+        <span aria-hidden="true">←</span> Back to projects
+      </a>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .case-study {
+    padding: 40px 0 96px;
+  }
+
+  .case-study__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--peach);
+  }
+
+  .case-study__back:hover {
+    color: var(--amber);
+  }
+
+  .case-study__hero {
+    margin-top: 24px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .case-study__title {
+    margin-top: 12px;
+    font-size: clamp(44px, 8vw, 92px);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+
+  .case-study__subtitle {
+    margin-top: 14px;
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.8vw, 34px);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--peach);
+  }
+
+  .case-study__summary {
+    max-width: 76ch;
+    margin-top: 22px;
+    color: var(--muted);
+    font-size: clamp(17px, 1.4vw, 19px);
+    line-height: 1.65;
+  }
+
+  .case-study__highlight-line {
+    max-width: 76ch;
+    margin-top: 20px;
+    padding: 12px 16px;
+    border-left: 2px solid var(--coral);
+    background: rgb(242 183 125 / 7%);
+    color: var(--text);
+    line-height: 1.65;
+  }
+
+  .case-study__highlight-line strong {
+    color: var(--peach);
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .metric {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .metric__value {
+    font-family: var(--font-mono);
+    font-size: clamp(20px, 2.4vw, 28px);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--amber);
+  }
+
+  .metric__label {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .case-study__section {
+    padding: 56px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .case-study__section-head {
+    margin-bottom: 26px;
+  }
+
+  .case-study__section-head h2 {
+    margin-top: 8px;
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.1;
+  }
+
+  .case-study__prose {
+    max-width: 76ch;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .glance {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+
+  .glance__row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .glance dt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  .glance dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .table-wrap {
+    max-width: 100%;
+    margin-top: 28px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th,
+  td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.55;
+  }
+
+  thead th {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+
+  tbody th {
+    width: 22%;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  tbody td {
+    width: 39%;
+    color: var(--muted);
+  }
+
+  .before-after__after {
+    color: var(--text);
+  }
+
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .zones {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  .zone {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--amber);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .zone--lan {
+    border-top-color: #9aa7b5;
+  }
+
+  .zone--mgmt {
+    border-top-color: var(--peach);
+  }
+
+  .zone--svc {
+    border-top-color: var(--amber);
+  }
+
+  .zone--dmz {
+    border-top-color: var(--coral);
+  }
+
+  .zone--wg {
+    border-top-color: #8fae8b;
+  }
+
+  .zone__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .zone__head h3 {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  .zone__tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .zone__role {
+    margin-top: 6px;
+    color: var(--peach);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .zone ul {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .zone li {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .firewall-notes {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .firewall-notes li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .firewall-notes li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--coral);
+  }
+
+  .firewall-notes strong {
+    color: var(--text);
+  }
+
+  .highlight-panel {
+    padding: 24px 20px;
+    border: 1px solid var(--border-interactive);
+    border-radius: var(--radius-card);
+    background:
+      linear-gradient(180deg, rgb(242 183 125 / 10%) 0%, transparent 55%),
+      var(--surface);
+  }
+
+  .pipeline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .pipeline__step {
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: rgb(30 30 30 / 55%);
+  }
+
+  .pipeline__step > span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--coral);
+  }
+
+  .pipeline__step strong {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1.25;
+  }
+
+  .pipeline__step p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .pillars {
+    border-top: 1px solid var(--border);
+  }
+
+  .pillar {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pillar summary {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    min-height: 56px;
+    padding: 16px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .pillar summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .pillar summary::after {
+    content: "+";
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: var(--amber);
+  }
+
+  .pillar[open] summary::after {
+    content: "−";
+  }
+
+  .pillar__num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--amber);
+  }
+
+  .pillar__title {
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.2vw, 26px);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .pillar__body {
+    padding: 0 0 20px 36px;
+  }
+
+  .pillar__body > p {
+    max-width: 72ch;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .pillar__body ul {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pillar__body li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .pillar__body li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+
+  .hardware {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .hardware__item {
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .hardware__item h3 {
+    font-size: 20px;
+    line-height: 1.25;
+  }
+
+  .hardware__item p {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .stack-list {
+    margin-top: 24px;
+  }
+
+  .case-study__attribution {
+    max-width: 76ch;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .case-study__back--bottom {
+    margin-top: 36px;
+  }
+
+  @media (min-width: 640px) {
+    .metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .zones {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .zone--svc {
+      grid-column: 1 / -1;
+    }
+
+    .pipeline {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hardware {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 28px;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .case-study {
+      padding: 56px 0 120px;
+    }
+
+    .case-study__hero {
+      margin-top: 32px;
+      padding-bottom: 64px;
+    }
+
+    .glance {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 32px;
+    }
+
+    .highlight-panel {
+      padding: 36px;
+    }
+
+    .pipeline {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .zones {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .zone--svc {
+      grid-column: auto;
+    }
+
+    .pillar__body {
+      padding-left: 0;
+    }
+  }
+</style>

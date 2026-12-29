@@ -36,6 +36,7 @@ export interface Project {
   id: string;
   name: string;
   description: string;
+  resumeDescription?: string;
   tech: string[];
   repo?: string;
   live?: string;
@@ -142,10 +143,39 @@ const foodSeekProof =
 
 export const projects: Project[] = [
   {
+    id: "homelab",
+    name: "Homelab Revamp",
+    description:
+      "Two-node Proxmox homelab rebuilt as a segmented, infrastructure-as-code platform. The revamp replaces ad-hoc setup with OPNsense VLAN zones, BIND9 DNS/RPZ, internal and public Caddy TLS proxies, WireGuard admin access, central Portainer management, encrypted restic backups, and OpenTofu + Ansible automation with CI, drift detection, and an end-to-end local proof harness.",
+    resumeDescription:
+      "Rebuilt a two-node Proxmox cluster as a zone-segmented, infrastructure-as-code platform with OPNsense firewalling, BIND9 DNS/RPZ, Caddy TLS proxies, WireGuard, central Portainer, restic backups, OpenTofu/Ansible automation, CI/drift checks, and end-to-end local validation.",
+    highlight:
+      "Infrastructure as code with a real end-to-end proof — three pinned OpenTofu roots (Proxmox, OPNsense, Cloudflare), Ansible roles, SOPS/age secrets, CI + daily drift checks, and a 16-step E2E harness that proved all ten plan phases against disposable Proxmox/OPNsense replicas.",
+    tech: [
+      "Proxmox VE",
+      "OpenTofu",
+      "Ansible",
+      "OPNsense",
+      "BIND9",
+      "Caddy",
+      "Cloudflare",
+      "WireGuard",
+      "Portainer",
+      "restic",
+      "SOPS + age",
+      "Debian 13",
+      "GitHub Actions",
+    ],
+    caseStudy: "/projects/homelab/",
+    featured: true,
+  },
+  {
     id: "devilsona",
     name: "DeVILSona",
     description:
       "VR Customer Archetype Learning Platform — a collaborative three-person ASU computer science capstone built in Unreal Engine 5 for Meta Quest. Engineering students interview an AI-driven customer archetype and play through realistic daily-life scenarios. I wrote the handwritten C++ AI orchestration layer powering the real-time interview, built the AWS/Terraform backend and DeVILStarter deployment launcher, and contributed to VR integration and technical documentation.",
+    resumeDescription:
+      "Collaborative ASU CS capstone: Unreal Engine 5 + Meta Quest VR learning platform with real-time AI customer interviews and realistic daily-life scenarios. I wrote the handwritten C++ AI orchestration layer and built the AWS/Terraform backend and DeVILStarter deployment launcher.",
     highlight:
       "Handwritten C++ AI orchestration — 24kHz PCM16 audio capture, persistent WebSocket transport to the OpenAI Realtime API, streamed response routing, function-call interpretation, microphone gating, and MetaHuman lip-sync integration.",
     tech: [
@@ -322,6 +352,24 @@ export const skills: SkillGroup[] = [
       "Go",
       "Wails",
       "MkDocs",
+    ],
+  },
+  {
+    title: "Infrastructure & Networking",
+    items: [
+      "Proxmox VE",
+      "OpenTofu",
+      "Ansible",
+      "OPNsense",
+      "BIND9",
+      "Caddy",
+      "Cloudflare Tunnel",
+      "WireGuard",
+      "Portainer",
+      "restic",
+      "SOPS + age",
+      "GitHub Actions",
+      "Gatus",
     ],
   },
 ];

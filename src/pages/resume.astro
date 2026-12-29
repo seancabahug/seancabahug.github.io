@@ -82,7 +82,7 @@ import {
                   <h3 class="resume-entry__role">{project.name}</h3>
                   <p class="resume-entry__dates">{project.tech.join(" · ")}</p>
                 </div>
-                <p class="resume-entry__desc">{project.description}</p>
+                <p class="resume-entry__desc">{project.resumeDescription ?? project.description}</p>
                 {project.award && (
                   <p class="resume-entry__award">
                     {project.award.label}
