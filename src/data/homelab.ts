@@ -56,7 +56,7 @@ export const homelab = {
     {
       area: "DNS & ad blocking",
       before: "Technitium DNS with ad-hoc records and a conditional forwarder.",
-      after: "Rebuilt Debian 13 svc-dns running BIND9 with Ansible-templated forward/reverse zones, an allowlist-first RPZ pipeline, signed feed refresh timer, and a forward-only internal zone.",
+      after: "Rebuilt Debian 13 DNS server running BIND9 with Ansible-templated forward/reverse zones, an allowlist-first RPZ pipeline, signed feed refresh timer, and a forward-only internal zone.",
     },
     {
       area: "TLS & ingress",
@@ -66,7 +66,7 @@ export const homelab = {
     {
       area: "Remote access",
       before: "Single-purpose Alpine WireGuard container with a narrow scope.",
-      after: "Dedicated unprivileged svc-wireguard LXC running wg-easy with split-tunnel access to all zones and LAN, DNS through svc-dns, and the relay's WireGuard UDP port retargeted to the new guest.",
+      after: "Dedicated unprivileged WireGuard LXC running wg-easy with split-tunnel access to all zones and LAN, DNS through the BIND9 server, and the relay's WireGuard UDP port retargeted to the new guest.",
     },
     {
       area: "Backups",
@@ -100,11 +100,11 @@ export const homelab = {
       role: "Internal services and management plane",
       tone: "svc",
       services: [
-        "svc-dns · BIND9 + RPZ",
-        "svc-proxy · internal Caddy",
-        "svc-wireguard · wg-easy",
-        "svc-portainer · central server",
-        "svc-docker / homepage / dashboard / downloads / nas",
+        "DNS server · BIND9 + RPZ",
+        "Internal proxy · Caddy",
+        "WireGuard gateway · wg-easy",
+        "Central Portainer server",
+        "Docker app host / Homepage / dashboard / downloads / NAS",
       ],
     },
     {
@@ -112,14 +112,14 @@ export const homelab = {
       tag: "VLAN 30",
       role: "Internet-facing workloads, isolated from MGMT",
       tone: "dmz",
-      services: ["dmz-apps · Pterodactyl panel/Wings, public Caddy, frpc", "dmz-games · Wings game hosts", "jellyfin · QuickSync transcode LXC"],
+      services: ["Public apps host · Pterodactyl panel/Wings, public Caddy, frpc", "Game host · Wings game servers", "Jellyfin · QuickSync transcode LXC"],
     },
     {
       name: "WG-ADMIN",
       tag: "tunnel",
       role: "Administrative split-tunnel VPN",
       tone: "wg",
-      services: ["wg-easy peer UI + API", "Split-tunnel routes to all zones + LAN", "DNS via svc-dns"],
+      services: ["wg-easy peer UI + API", "Split-tunnel routes to all zones + LAN", "DNS via BIND9 server"],
     },
   ] satisfies HomelabZone[],
   pillars: [
@@ -150,7 +150,7 @@ export const homelab = {
       summary:
         "CGNAT-friendly ingress with no inbound router port forwards, plus consistent internal TLS.",
       points: [
-        "BIND9 on svc-dns is authoritative for the internal lab zone (user-facing names point only at svc-proxy) and reverse zones; a forward-only zone delegates private admin names to OPNsense DNS-only records.",
+        "BIND9 on the DNS server is authoritative for the internal lab zone (user-facing names point only at the internal Caddy proxy) and reverse zones; a forward-only zone delegates private admin names to OPNsense DNS-only records.",
         "RPZ ad blocking uses an allowlist-first local zone, Hagezi Multi Pro / OISD-style feeds, validated systemd-timer refresh with atomic swap, and keep-last-good behaviour.",
         "Internal Caddy terminates TLS for every user-facing UI using a Cloudflare DNS-01 wildcard certificate built with the Caddy Cloudflare module; no certificates distributed to guests.",
         "Public Caddy in the DMZ terminates all public names: Jellyfin through Proxy Protocol v2 from the relay, and the panel/future hosts through a Cloudflare Tunnel origin. Game ports and WireGuard use the Oracle Cloud frps relay.",
@@ -161,10 +161,10 @@ export const homelab = {
       summary:
         "A compact two-node cluster hosts game servers, media, downloads, dashboards, and the management plane with role-based placement.",
       points: [
-        "Proxmox VE 9.x on pve (Dell Optiplex 3060 SFF, ~23 GiB RAM) and ghostrider (HP ProDesk 600 G5, i9-9900 QuickSync, ~63 GiB RAM, NVMe + 3 TB HDD).",
+        "Proxmox VE 9.x on the primary node (Dell Optiplex 3060 SFF, ~23 GiB RAM) and the QuickSync node (HP ProDesk 600 G5, i9-9900 QuickSync, ~63 GiB RAM, NVMe + 3 TB HDD).",
         "Workloads: Pterodactyl panel/Wings game hosting, Jellyfin with QuickSync passthrough and read-only NFS media, usenet/arr downloads, Homepage, Homelab Diagram dashboard, CouchDB, Portainer, and supporting Docker guests.",
         "Central Portainer management via TLS agents on each Docker host, replacing duplicate servers and closing remote Docker API exposure.",
-        "WireGuard admin access through wg-easy in an unprivileged LXC with nesting; split tunnel covers the whole routed estate and LAN, with DNS served by svc-dns.",
+        "WireGuard admin access through wg-easy in an unprivileged LXC with nesting; split tunnel covers the whole routed estate and LAN, with DNS served by the BIND9 server.",
       ],
     },
     {
@@ -172,7 +172,7 @@ export const homelab = {
       summary:
         "Backups are encrypted, scheduled, application-aware, and periodically proven by restore — not just configured.",
       points: [
-        "restic REST server on a new ext4 LV carved from ghostrider's 3 TB HDD, exposed as Proxmox directory storage with verified free extents before sizing.",
+        "restic REST server on a new ext4 LV carved from the QuickSync node's 3 TB HDD, exposed as Proxmox directory storage with verified free extents before sizing.",
         "Scope is config + application data: Pterodactyl worlds prioritized, CouchDB and service data included, OpenTofu state included; OMV bulk data, Jellyfin media, and Docker images excluded.",
         "Daily backups with 7 daily / 5 weekly / 6 monthly retention; pre-backup mysqldump and CouchDB API dumps plus live world copies; no scheduled game-server pauses.",
         "Monthly `restic check` and quarterly test restore of one dataset; whole-guest vzdump backups with keep-last retention complement file-level restores.",
@@ -191,10 +191,10 @@ export const homelab = {
     },
   ] satisfies HomelabPillar[],
   hardware: [
-    { name: "pve", specs: "Dell Optiplex 3060 SFF · ~23 GiB RAM · Proxmox VE 9.x node" },
-    { name: "ghostrider", specs: "HP ProDesk 600 G5 SFF · i9-9900 with QuickSync · ~63 GiB RAM · NVMe + 3 TB HDD" },
-    { name: "opnsense", specs: "OPNsense 26.7 VM · inter-VLAN router and zone firewall" },
-    { name: "edge relay", specs: "Oracle Cloud frps relay for game ports and WireGuard UDP; Cloudflare Tunnel for the web panel" },
+    { name: "Primary Proxmox node", specs: "Dell Optiplex 3060 SFF · ~23 GiB RAM · Proxmox VE 9.x" },
+    { name: "QuickSync Proxmox node", specs: "HP ProDesk 600 G5 SFF · i9-9900 with QuickSync · ~63 GiB RAM · NVMe + 3 TB HDD" },
+    { name: "Edge firewall VM", specs: "OPNsense 26.7 · inter-VLAN router and zone firewall" },
+    { name: "Edge relay", specs: "Oracle Cloud frps relay for game ports and WireGuard UDP; Cloudflare Tunnel for the web panel" },
   ],
   stack: [
     "Proxmox VE",

@@ -57,7 +57,7 @@ const jsonLd = {
         </div>
         <p class="case-study__prose">{h.context}</p>
 
-        <div class="glance">
+        <dl class="glance">
           <div class="glance__row">
             <dt>Role</dt>
             <dd>{h.role}</dd>
@@ -74,7 +74,7 @@ const jsonLd = {
             <dt>Delivery</dt>
             <dd>OpenTofu · Ansible · SOPS + age · GitHub Actions CI/drift · local E2E harness</dd>
           </div>
-        </div>
+        </dl>
 
         <div class="table-wrap" role="region" aria-label="Before and after the revamp" tabindex="0">
           <table class="before-after">
@@ -109,7 +109,7 @@ const jsonLd = {
           lives in OPNsense, while Proxmox guest firewalls cover traffic that never leaves a VLAN.
         </p>
 
-        <div class="zones" aria-label="Network zones and guest placement">
+        <div class="zones">
           {
             h.zones.map((zone) => (
               <section class={`zone zone--${zone.tone}`} aria-labelledby={`zone-${zone.tone}`}>
@@ -132,7 +132,7 @@ const jsonLd = {
           <li><strong>MGMT:</strong> Proxmox and OPNsense management only; reachable from admin LAN, SVC, and WG-ADMIN; no DMZ path in.</li>
           <li><strong>DMZ:</strong> internet-facing workloads with outbound 80/443 and the relay only; RFC1918 sideways traffic is blocked.</li>
           <li><strong>SVC → DMZ:</strong> only Portainer server to agents on :9001; <strong>DMZ → SVC:</strong> only DNS and Jellyfin NFS.</li>
-          <li><strong>WG-ADMIN:</strong> split tunnel reaches all routed zones and LAN with DNS through svc-dns.</li>
+          <li><strong>WG-ADMIN:</strong> split tunnel reaches all routed zones and LAN with DNS through the BIND9 server.</li>
         </ul>
       </section>
 
