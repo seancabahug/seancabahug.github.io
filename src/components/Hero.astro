@@ -1,6 +1,7 @@
 ---
 import { site, hero, socialLinks } from "../data/profile";
 import Icon from "./Icon.astro";
+import DeskHero from "./island/DeskHero";
 ---
 
 <section class="hero" id="top" aria-labelledby="hero-title">
@@ -58,6 +59,9 @@ import Icon from "./Icon.astro";
           onerror="this.remove()"
         />
       </div>
+      <DeskHero
+        client:media="(min-width: 1024px) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)"
+      />
     </div>
   </div>
 </section>

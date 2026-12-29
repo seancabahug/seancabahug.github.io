@@ -11,7 +11,10 @@ import SectionHead from "./SectionHead.astro";
     <div class="projects__grid">
       {
         projects.map((project, index) => (
-          <article class="project-card" aria-labelledby={`project-title-${project.id}`}>
+          <article
+            class:list={["project-card", { "project-card--featured": project.featured }]}
+            aria-labelledby={`project-title-${project.id}`}
+          >
             <div class="project-card__top">
               <span class="project-card__num" aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
@@ -36,6 +39,13 @@ import SectionHead from "./SectionHead.astro";
             </h3>
             <p class="project-card__desc">{project.description}</p>
 
+            {project.highlight && (
+              <p class="project-card__highlight">
+                <span class="project-card__highlight-label">Highlight</span>
+                {project.highlight}
+              </p>
+            )}
+
             <ul class="tech-list" role="list" aria-label={`Technologies used in ${project.name}`}>
               {project.tech.map((tech) => (
                 <li>{tech}</li>
@@ -43,6 +53,13 @@ import SectionHead from "./SectionHead.astro";
             </ul>
 
             <ul class="project-card__links" role="list">
+              {project.caseStudy && (
+                <li>
+                  <a href={project.caseStudy}>
+                    Case study <span aria-hidden="true">→</span>
+                  </a>
+                </li>
+              )}
               {project.repo && (
                 <li>
                   <ExternalLink href={project.repo}>GitHub</ExternalLink>

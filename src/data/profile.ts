@@ -40,6 +40,9 @@ export interface Project {
   repo?: string;
   live?: string;
   watch?: string;
+  caseStudy?: string;
+  featured?: boolean;
+  highlight?: string;
   demo?: ProjectDemo;
   award?: ProjectAward;
 }
@@ -138,6 +141,33 @@ const foodSeekProof =
   "https://hack-the-world-2020.devpost.com/submissions/search?utf8=%E2%9C%93&terms=foodSeek&sort=";
 
 export const projects: Project[] = [
+  {
+    id: "devilsona",
+    name: "DeVILSona",
+    description:
+      "VR Customer Archetype Learning Platform — a collaborative three-person ASU computer science capstone built in Unreal Engine 5 for Meta Quest. Engineering students interview an AI-driven customer archetype and play through realistic daily-life scenarios. I contributed across the platform, including handwritten C++ AI orchestration, cloud infrastructure, deployment tooling, VR integration, and technical documentation.",
+    highlight:
+      "Handwritten C++ AI orchestration — 24kHz PCM16 audio capture, persistent WebSocket transport to the OpenAI Realtime API, streamed response routing, function-call interpretation, microphone gating, and MetaHuman lip-sync integration.",
+    tech: [
+      "Unreal Engine 5",
+      "C++",
+      "Blueprints",
+      "OpenAI Realtime API",
+      "Meta Quest",
+      "MetaHuman",
+      "OVRLipSync",
+      "Terraform",
+      "AWS",
+      "Go",
+      "React",
+      "TypeScript",
+      "MkDocs",
+    ],
+    caseStudy: "/projects/devilsona/",
+    repo: "https://github.com/craicher88/DeVILSona-VR-Capstone",
+    watch: "https://www.youtube.com/watch?v=BZ-0NvRNGX0",
+    featured: true,
+  },
   {
     id: "sundevilconnect",
     name: "SunDevilConnect",
@@ -251,7 +281,7 @@ export const awards: Award[] = [
 export const skills: SkillGroup[] = [
   {
     title: "Languages",
-    items: ["TypeScript", "JavaScript", "HTML", "CSS", "Java", "C#", "Python", "Rust"],
+    items: ["TypeScript", "JavaScript", "HTML", "CSS", "C++", "Java", "C#", "Python", "Rust"],
   },
   {
     title: "Frontend",
@@ -273,6 +303,26 @@ export const skills: SkillGroup[] = [
   {
     title: "Tools & Platforms",
     items: ["AWS", "Terraform", "Docker", "Kubernetes", "Git", "CI/CD", "Backstage", "Linux", "Bash", "PowerShell"],
+  },
+  {
+    title: "XR, AI & Cloud",
+    items: [
+      "Unreal Engine 5",
+      "Blueprints",
+      "Meta Quest",
+      "MetaHuman",
+      "OVRLipSync",
+      "Niagara",
+      "OpenAI Realtime API",
+      "WebSockets",
+      "AWS API Gateway",
+      "AWS Lambda",
+      "DynamoDB",
+      "Route 53",
+      "Go",
+      "Wails",
+      "MkDocs",
+    ],
   },
 ];
 
