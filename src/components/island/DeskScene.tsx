@@ -2,7 +2,6 @@ import {
   Suspense,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   type ReactNode,
   type RefObject,
@@ -10,123 +9,175 @@ import {
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import MonitorScreen from "./MonitorScreen";
 
 const MODEL_URL = "/scene-transformed.glb";
 const DRACO_PATH = "/draco/";
 
-const CAMERA_POSITION: [number, number, number] = [-4.9, 2.5, 1.05];
-const CAMERA_TARGET: [number, number, number] = [0.35, 1.0, -0.45];
 const CAMERA_FOV = 40;
-
 const MAX_DRIFT = THREE.MathUtils.degToRad(1.5);
+
+interface CameraKeyframe {
+  id: string;
+  position: [number, number, number];
+  target: [number, number, number];
+}
+
+// Camera stops for the full-page tour. The first stop is held at the top of
+// the page; every following stop aligns with its matching section anchor.
+const CAMERA_KEYFRAMES: CameraKeyframe[] = [
+  { id: "top", position: [-4.9, 2.5, 1.05], target: [0.35, 1.0, -0.45] },
+  { id: "experience", position: [-3.2, 1.42, -0.32], target: [-1.02, 0.72, -1.18] },
+  { id: "projects", position: [-2.65, 1.48, 0.48], target: [0.83, 1.23, -0.02] },
+  { id: "awards", position: [-4.05, 2.05, 0.78], target: [0.25, 1.03, -0.45] },
+  { id: "skills", position: [-3.5, 1.75, 0.15], target: [-0.15, 0.85, -0.55] },
+  { id: "education", position: [-4.5, 2.2, 1.0], target: [0.35, 1.0, -0.45] },
+  { id: "contact", position: [-4.75, 2.35, 1.1], target: [0.35, 1.0, -0.45] },
+];
+
+const INTRO_POSITION = new THREE.Vector3(...CAMERA_KEYFRAMES[0]!.position);
+const INTRO_TARGET = new THREE.Vector3(...CAMERA_KEYFRAMES[0]!.target);
 
 type DriftTarget = { x: number; y: number };
 type Invalidate = () => void;
 
-function createMonitorTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 640;
-  const ctx = canvas.getContext("2d")!;
+function smoothstep(t: number): number {
+  return t * t * (3 - 2 * t);
+}
 
-  // Base screen
-  ctx.fillStyle = "#0d1117";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+function computeDesiredCamera(): { position: THREE.Vector3; target: THREE.Vector3 } {
+  const headerHeight = document.querySelector<HTMLElement>(".site-header")?.getBoundingClientRect().height ?? 72;
+  const viewport = window.innerHeight;
+  const scrollY = window.scrollY;
 
-  // Editor chrome
-  ctx.fillStyle = "#151c25";
-  ctx.fillRect(0, 0, canvas.width, 48);
-  ctx.fillStyle = "#0f141b";
-  ctx.fillRect(0, 48, 148, canvas.height - 48);
-  ctx.fillStyle = "#1f2a35";
-  ctx.fillRect(147, 48, 1, canvas.height - 48);
-
-  const dots = ["#d9856c", "#d9ae72", "#7f9f8b"];
-  dots.forEach((color, index) => {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(28 + index * 24, 24, 6, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  ctx.fillStyle = "#5f6b78";
-  ctx.font = "500 17px ui-monospace, SFMono-Regular, Consolas, monospace";
-  ctx.fillText("portfolio.ts", 108, 29);
-
-  // Sidebar file list
-  for (let i = 0; i < 11; i++) {
-    ctx.fillStyle = i === 2 ? "#d8a36a" : "#3c4856";
-    const width = i === 2 ? 72 : 66 + ((i * 17) % 44);
-    ctx.fillRect(24, 84 + i * 30, width, 6);
+  const stops: Array<{ scroll: number; frame: CameraKeyframe }> = [];
+  for (let index = 0; index < CAMERA_KEYFRAMES.length; index++) {
+    const frame = CAMERA_KEYFRAMES[index]!;
+    if (index === 0) {
+      stops.push({ scroll: 0, frame });
+      continue;
+    }
+    const section = document.getElementById(frame.id);
+    if (!section) continue;
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    stops.push({
+      scroll: Math.max(0, top - headerHeight - viewport * 0.18),
+      frame,
+    });
   }
 
-  // Code gutter + lines
-  const codeX = 190;
-  const baseY = 100;
-  const lineHeight = 32;
-  ctx.font = "500 22px ui-monospace, SFMono-Regular, Consolas, monospace";
+  if (stops.length === 0) {
+    return { position: INTRO_POSITION.clone(), target: INTRO_TARGET.clone() };
+  }
 
-  const lines: Array<Array<{ text: string; color: string }>> = [
-    [{ text: "const", color: "#c792ea" }, { text: " desk ", color: "#d8dee9" }, { text: "=", color: "#89ddff" }, { text: " {", color: "#d8dee9" }],
-    [{ text: "  engineer: ", color: "#a7b4c2" }, { text: "\"Sean Cabahug\"", color: "#d9ae72" }, { text: ",", color: "#a7b4c2" }],
-    [{ text: "  role: ", color: "#a7b4c2" }, { text: "\"Software Engineer\"", color: "#d9ae72" }, { text: ",", color: "#a7b4c2" }],
-    [{ text: "  stack: ", color: "#a7b4c2" }, { text: "[", color: "#89ddff" }, { text: "\"TypeScript\"", color: "#d9ae72" }, { text: ", ", color: "#d8dee9" }, { text: "\"React\"", color: "#d9ae72" }, { text: ", ", color: "#d8dee9" }, { text: "\"Rust\"", color: "#d9ae72" }, { text: "],", color: "#89ddff" }],
-    [{ text: "  focus: ", color: "#a7b4c2" }, { text: "\"thoughtful web experiences\"", color: "#8fae8b" }, { text: ",", color: "#a7b4c2" }],
-    [{ text: "  location: ", color: "#a7b4c2" }, { text: "\"Arizona\"", color: "#d9ae72" }, { text: ",", color: "#a7b4c2" }],
-    [{ text: "};", color: "#d8dee9" }],
-    [],
-    [{ text: "// always building", color: "#4f5d6b" }],
-    [{ text: "export ", color: "#c792ea" }, { text: "default", color: "#c792ea" }, { text: " desk", color: "#d8dee9" }, { text: ";", color: "#a7b4c2" }],
-  ];
+  if (scrollY <= stops[0]!.scroll) {
+    const frame = stops[0]!.frame;
+    return {
+      position: new THREE.Vector3(...frame.position),
+      target: new THREE.Vector3(...frame.target),
+    };
+  }
 
-  lines.forEach((line, index) => {
-    const y = baseY + index * lineHeight;
-    ctx.fillStyle = "#334050";
-    ctx.font = "500 17px ui-monospace, SFMono-Regular, Consolas, monospace";
-    ctx.fillText(String(index + 1).padStart(2, " "), 168, y + 2);
-    let x = codeX;
-    ctx.font = "500 22px ui-monospace, SFMono-Regular, Consolas, monospace";
-    line.forEach((segment) => {
-      ctx.fillStyle = segment.color;
-      ctx.fillText(segment.text, x, y);
-      x += ctx.measureText(segment.text).width;
-    });
+  const last = stops[stops.length - 1]!;
+  if (scrollY >= last.scroll) {
+    return {
+      position: new THREE.Vector3(...last.frame.position),
+      target: new THREE.Vector3(...last.frame.target),
+    };
+  }
+
+  for (let index = 0; index < stops.length - 1; index++) {
+    const from = stops[index]!;
+    const to = stops[index + 1]!;
+    if (scrollY < from.scroll || scrollY > to.scroll) continue;
+
+    const span = to.scroll - from.scroll;
+    const raw = span <= 0 ? 1 : (scrollY - from.scroll) / span;
+    const t = smoothstep(THREE.MathUtils.clamp(raw, 0, 1));
+
+    return {
+      position: new THREE.Vector3(...from.frame.position).lerp(
+        new THREE.Vector3(...to.frame.position),
+        t
+      ),
+      target: new THREE.Vector3(...from.frame.target).lerp(
+        new THREE.Vector3(...to.frame.target),
+        t
+      ),
+    };
+  }
+
+  return {
+    position: new THREE.Vector3(...last.frame.position),
+    target: new THREE.Vector3(...last.frame.target),
+  };
+}
+
+function ScrollCameraRig() {
+  const camera = useThree((state) => state.camera as THREE.PerspectiveCamera);
+  const invalidate = useThree((state) => state.invalidate);
+  const desiredPositionRef = useRef(INTRO_POSITION.clone());
+  const desiredTargetRef = useRef(INTRO_TARGET.clone());
+  const smoothTargetRef = useRef(INTRO_TARGET.clone());
+
+  useEffect(() => {
+    const initial = computeDesiredCamera();
+    camera.position.copy(initial.position);
+    smoothTargetRef.current.copy(initial.target);
+    camera.lookAt(smoothTargetRef.current);
+    camera.updateMatrixWorld();
+
+    const update = () => {
+      const desired = computeDesiredCamera();
+      desiredPositionRef.current.copy(desired.position);
+      desiredTargetRef.current.copy(desired.target);
+      invalidate();
+    };
+
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        update();
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", update);
+
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+
+    update();
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", update);
+      observer.disconnect();
+    };
+  }, [camera, invalidate]);
+
+  useFrame((_, delta) => {
+    const step = Math.min(delta, 0.1);
+    const smoothing = 1 - Math.exp(-step * 4.2);
+
+    camera.position.lerp(desiredPositionRef.current, smoothing);
+    smoothTargetRef.current.lerp(desiredTargetRef.current, smoothing);
+    camera.lookAt(smoothTargetRef.current);
+
+    const positionSettled = camera.position.distanceToSquared(desiredPositionRef.current) < 0.0001;
+    const targetSettled = smoothTargetRef.current.distanceToSquared(desiredTargetRef.current) < 0.0001;
+    if (!positionSettled || !targetSettled) invalidate();
   });
 
-  // Warm terminal prompt at the bottom
-  ctx.fillStyle = "#151c25";
-  ctx.fillRect(148, 510, canvas.width - 148, 1);
-  ctx.font = "500 19px ui-monospace, SFMono-Regular, Consolas, monospace";
-  ctx.fillStyle = "#d9856c";
-  ctx.fillText("sean@desk", 190, 560);
-  ctx.fillStyle = "#5f6b78";
-  ctx.fillText(":", 316, 560);
-  ctx.fillStyle = "#89ddff";
-  ctx.fillText("~", 330, 560);
-  ctx.fillStyle = "#d8dee9";
-  ctx.fillText("$ npm run build", 356, 560);
-  ctx.fillStyle = "#6f8f7d";
-  ctx.fillText("✓ ready", 190, 598);
-
-  // Restrained screen falloff/glare
-  const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-  gradient.addColorStop(0, "rgba(255, 255, 255, 0.035)");
-  gradient.addColorStop(0.45, "rgba(255, 255, 255, 0)");
-  gradient.addColorStop(1, "rgba(0, 0, 0, 0.18)");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-  return texture;
+  return null;
 }
 
 function DeskModel({ onReady }: { onReady: () => void }) {
   const { scene } = useGLTF(MODEL_URL, DRACO_PATH);
   const invalidate = useThree((state) => state.invalidate);
-  const screenTexture = useMemo(() => createMonitorTexture(), []);
 
   useEffect(() => {
     const hiddenMeshes: THREE.Object3D[] = [];
@@ -158,24 +209,7 @@ function DeskModel({ onReady }: { onReady: () => void }) {
     };
   }, [scene, invalidate, onReady]);
 
-  useEffect(() => {
-    return () => {
-      screenTexture.dispose();
-    };
-  }, [screenTexture]);
-
-  // The transformed GLB's baked monitor screen has rotated UVs. Hide it and
-  // present a purpose-built plane with standard UVs at the same transform the
-  // original scene used for its dynamic monitor display.
-  return (
-    <>
-      <primitive object={scene} />
-      <mesh position={[0.829, 1.231, -0.005]} rotation={[0, -Math.PI / 2, 0]} scale={[1.88, 1.05, 1]}>
-        <planeGeometry />
-        <meshBasicMaterial map={screenTexture} toneMapped={false} side={THREE.DoubleSide} />
-      </mesh>
-    </>
-  );
+  return <primitive object={scene} />;
 }
 
 interface DriftGroupProps {
@@ -231,15 +265,12 @@ export default function DeskScene({ onReady }: DeskSceneProps) {
   }, [onReady]);
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
     const onPointerMove = (event: PointerEvent) => {
       if (!visibleRef.current || document.hidden) return;
-      const rect = container.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-      const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      const y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+      if (event.pointerType === "touch") return;
+
+      const x = (event.clientX / window.innerWidth) * 2 - 1;
+      const y = (event.clientY / window.innerHeight) * 2 - 1;
       targetRef.current = {
         x: THREE.MathUtils.clamp(x, -1, 1),
         y: THREE.MathUtils.clamp(y, -1, 1),
@@ -252,33 +283,22 @@ export default function DeskScene({ onReady }: DeskSceneProps) {
       invalidateRef.current?.();
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        visibleRef.current = entries.some((entry) => entry.isIntersecting);
-        if (!visibleRef.current) {
-          targetRef.current = { x: 0, y: 0 };
-        }
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(container);
-
     const onVisibilityChange = () => {
+      visibleRef.current = !document.hidden;
       if (document.hidden) {
         targetRef.current = { x: 0, y: 0 };
-      } else if (visibleRef.current) {
+      } else {
         invalidateRef.current?.();
       }
     };
 
-    container.addEventListener("pointermove", onPointerMove);
-    container.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.documentElement.addEventListener("mouseleave", onPointerLeave);
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
-      observer.disconnect();
-      container.removeEventListener("pointermove", onPointerMove);
-      container.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener("mouseleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
@@ -288,19 +308,21 @@ export default function DeskScene({ onReady }: DeskSceneProps) {
       <Canvas
         frameloop="demand"
         dpr={[1, 1.75]}
-        camera={{ position: CAMERA_POSITION, fov: CAMERA_FOV, near: 0.1, far: 80 }}
+        camera={{ position: INTRO_POSITION.toArray(), fov: CAMERA_FOV, near: 0.1, far: 80 }}
         gl={{ antialias: true, alpha: true, powerPreference: "default" }}
         onCreated={({ camera, gl }) => {
-          camera.lookAt(new THREE.Vector3(...CAMERA_TARGET));
+          camera.lookAt(INTRO_TARGET);
           camera.updateMatrixWorld();
           gl.setClearColor(0x000000, 0);
         }}
         style={{ position: "absolute", inset: 0 }}
         aria-hidden="true"
       >
+        <ScrollCameraRig />
         <Suspense fallback={null}>
           <DriftGroup target={targetRef} invalidateRef={invalidateRef}>
             <DeskModel onReady={handleReady} />
+            <MonitorScreen />
           </DriftGroup>
         </Suspense>
       </Canvas>

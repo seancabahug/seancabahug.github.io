@@ -1,0 +1,20 @@
+---
+import DeskTour from "./island/DeskTour";
+---
+
+<div class="desk-stage" data-desk-stage aria-hidden="true">
+  <div class="hero-scene__fallback">
+    <img
+      src="/hero-desk-poster.webp"
+      alt=""
+      width="892"
+      height="928"
+      loading="lazy"
+      decoding="async"
+      onerror="this.remove()"
+    />
+  </div>
+  <DeskTour
+    client:media="(min-width: 1200px) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)"
+  />
+</div>

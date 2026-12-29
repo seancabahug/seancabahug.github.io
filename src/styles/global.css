@@ -600,7 +600,7 @@ main:focus {
   flex: none;
 }
 
-.hero__scene {
+.desk-stage {
   display: none;
 }
 
@@ -622,16 +622,15 @@ main:focus {
   }
 
   .hero__inner {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 0;
-    align-items: stretch;
+    display: flex;
+    align-items: center;
     min-height: calc(100svh - var(--header-h));
   }
 
   .hero__copy {
-    align-self: stretch;
     justify-content: center;
-    max-width: 520px;
+    width: 100%;
+    max-width: 540px;
     padding: 64px 24px 64px 0;
   }
 
@@ -688,15 +687,64 @@ main:focus {
   .hero__socials {
     margin-top: 20px;
   }
+}
 
-  .hero__scene {
-    display: block;
+/* Full-page scroll-driven 3D desk tour — desktop only. */
+@media (min-width: 1200px) {
+  main.has-desk-tour {
     position: relative;
-    min-width: 0;
-    min-height: 540px;
-    margin-right: calc(-1 * (var(--gutter) + max(0px, (100vw - var(--container)) / 2)));
-    overflow: hidden;
+    z-index: 1;
   }
+
+  .has-desk-tour .container {
+    width: auto;
+    max-width: 620px;
+    margin-left: max(var(--gutter), calc((100vw - var(--container)) / 2));
+    margin-right: calc(min(48vw, 780px) + 40px);
+    padding-inline: 0;
+  }
+
+  .has-desk-tour .projects__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .has-desk-tour .ledger__row {
+    grid-template-columns: 64px minmax(0, 1fr) 190px;
+    column-gap: 18px;
+  }
+
+  .has-desk-tour .ledger__event {
+    font-size: 20px;
+  }
+
+  .has-desk-tour .ledger__result {
+    font-size: 14px;
+  }
+
+  main.has-desk-tour .desk-stage {
+    display: block;
+    position: fixed;
+    top: var(--header-h);
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    width: min(48vw, 780px);
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--bg);
+  }
+
+  .has-desk-tour .desk-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background:
+      linear-gradient(to right, var(--bg) 0%, rgb(30 30 30 / 70%) 3%, transparent 16%),
+      linear-gradient(to bottom, transparent 86%, rgb(30 30 30 / 90%) 100%);
+  }
+
 }
 
 /* Hero entrance — one short stagger, content stays visible without motion. */
@@ -765,19 +813,8 @@ main:focus {
   animation: scene-fade 700ms ease both;
 }
 
-.hero__scene.is-live .hero-scene__fallback img {
+.desk-stage.is-live .hero-scene__fallback img {
   opacity: 0;
-}
-
-.hero__scene::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  background:
-    linear-gradient(to right, var(--bg) 0%, rgb(30 30 30 / 65%) 2%, transparent 10%),
-    linear-gradient(to bottom, transparent 86%, var(--bg) 100%);
 }
 
 @keyframes scene-fade {
@@ -1461,7 +1498,10 @@ main:focus {
    -------------------------------------------------------------------------- */
 
 .site-footer {
+  position: relative;
+  z-index: 2;
   padding: 24px 0 32px;
+  background: var(--bg);
   border-top: 1px solid var(--border);
 }
 

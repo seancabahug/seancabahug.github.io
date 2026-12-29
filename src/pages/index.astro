@@ -7,6 +7,7 @@ import Awards from "../components/Awards.astro";
 import Skills from "../components/Skills.astro";
 import Education from "../components/Education.astro";
 import Contact from "../components/Contact.astro";
+import DeskStage from "../components/DeskStage.astro";
 import { site, skills } from "../data/profile";
 
 const title = "Sean Cabahug — Software Engineer & Full-Stack Developer in Arizona";
@@ -41,7 +42,8 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={title} description={description} ogType="profile" jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} ogType="profile" jsonLd={jsonLd} mainClass="has-desk-tour">
+  <DeskStage />
   <Hero />
   <Experience />
   <Projects />

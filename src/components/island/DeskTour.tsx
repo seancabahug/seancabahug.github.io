@@ -35,6 +35,8 @@ function supportsWebGL(): boolean {
 
 function canRenderScene(): boolean {
   if (typeof window === "undefined" || typeof document === "undefined") return false;
+  if (!window.matchMedia("(min-width: 1200px)").matches) return false;
+  if (!window.matchMedia("(pointer: fine) and (hover: hover)").matches) return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   if (window.matchMedia("(forced-colors: active)").matches) return false;
 
@@ -83,7 +85,7 @@ function scheduleIdle(callback: () => void): () => void {
   return () => window.clearTimeout(id);
 }
 
-export default function DeskHero() {
+export default function DeskTour() {
   const hostRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"idle" | "ready" | "failed">("idle");
 
@@ -102,23 +104,23 @@ export default function DeskHero() {
   }, []);
 
   useEffect(() => {
-    const scene = hostRef.current?.closest<HTMLElement>(".hero__scene");
-    if (!scene) return;
+    const stage = hostRef.current?.closest<HTMLElement>(".desk-stage");
+    if (!stage) return;
 
-    if (state === "ready") scene.classList.add("is-live");
-    else scene.classList.remove("is-live");
+    if (state === "ready") stage.classList.add("is-live");
+    else stage.classList.remove("is-live");
 
     return () => {
-      scene.classList.remove("is-live");
+      stage.classList.remove("is-live");
     };
   }, [state]);
 
   const handleReady = useCallback(() => {
-    hostRef.current?.closest<HTMLElement>(".hero__scene")?.classList.add("is-live");
+    hostRef.current?.closest<HTMLElement>(".desk-stage")?.classList.add("is-live");
   }, []);
 
   const handleError = useCallback(() => {
-    hostRef.current?.closest<HTMLElement>(".hero__scene")?.classList.remove("is-live");
+    hostRef.current?.closest<HTMLElement>(".desk-stage")?.classList.remove("is-live");
     setState("failed");
   }, []);
 

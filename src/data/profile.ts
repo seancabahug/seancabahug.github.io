@@ -145,7 +145,7 @@ export const projects: Project[] = [
     id: "devilsona",
     name: "DeVILSona",
     description:
-      "VR Customer Archetype Learning Platform — a collaborative three-person ASU computer science capstone built in Unreal Engine 5 for Meta Quest. Engineering students interview an AI-driven customer archetype and play through realistic daily-life scenarios. I contributed across the platform, including handwritten C++ AI orchestration, cloud infrastructure, deployment tooling, VR integration, and technical documentation.",
+      "VR Customer Archetype Learning Platform — a collaborative three-person ASU computer science capstone built in Unreal Engine 5 for Meta Quest. Engineering students interview an AI-driven customer archetype and play through realistic daily-life scenarios. I wrote the handwritten C++ AI orchestration layer powering the real-time interview, built the AWS/Terraform backend and DeVILStarter deployment launcher, and contributed to VR integration and technical documentation.",
     highlight:
       "Handwritten C++ AI orchestration — 24kHz PCM16 audio capture, persistent WebSocket transport to the OpenAI Realtime API, streamed response routing, function-call interpretation, microphone gating, and MetaHuman lip-sync integration.",
     tech: [
