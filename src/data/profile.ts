@@ -122,7 +122,7 @@ export const experience: ExperienceEntry[] = [
     periods: [{ startLabel: "Jun 2026", start: "2026-06", endLabel: "Present" }],
     current: true,
     bullets: [
-      "Design and ship full-stack, cloud-native software for State Farm, applying the team's TypeScript, React, Node.js, AWS, Terraform, Kubernetes, and CI/CD stack.",
+      "Ship full-stack, cloud-native software at State Farm, turning internal requirements into reliable, observable services with TypeScript, React, Node.js, AWS, Terraform, Kubernetes, and CI/CD.",
     ],
     skills: [
       "TypeScript",
@@ -169,9 +169,9 @@ export const experience: ExperienceEntry[] = [
     role: "Software Engineer",
     periods: [{ startLabel: "2018", start: "2018", endLabel: "2022", end: "2022" }],
     bullets: [
-      "Led development and integration of the team's robot code, coordinating the codebase across the season.",
-      "Taught robotics programming and computer-science fundamentals to under-resourced learners.",
-      "Ramped up on the team's robotics API in under a month and contributed production code from the start.",
+      "Led robot-code development and integration, coordinating the team's codebase so features shipped cleanly through the season.",
+      "Taught robotics programming and computer-science fundamentals to under-resourced learners, helping them build working robot code from scratch.",
+      "Ramped up on the team's robotics API in under a month and contributed to the shared codebase from the start.",
     ],
     skills: [
       "Robotics Programming",
