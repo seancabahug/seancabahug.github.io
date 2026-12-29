@@ -1,0 +1,63 @@
+---
+import { site, hero, socialLinks } from "../data/profile";
+import Icon from "./Icon.astro";
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="container hero__inner">
+    <div class="hero__copy">
+      <div class="hero__tag hero-enter">
+        <div class="nametag">
+          <p class="nametag__band">{hero.kicker}</p>
+          <div class="nametag__body">
+            <h1 class="hero__title" id="hero-title">{site.name}</h1>
+          </div>
+        </div>
+      </div>
+
+      <p class="eyebrow hero__eyebrow hero-enter">{hero.eyebrow}</p>
+      <p class="hero__lede hero-enter">{hero.lede}</p>
+
+      <div class="hero__actions hero-enter">
+        <a class="btn btn--primary" href={hero.primaryCta.href}>{hero.primaryCta.label}</a>
+        <a class="btn" href={site.resumePdf} download>Download résumé</a>
+      </div>
+
+      <ul class="hero__socials hero-enter" role="list" aria-label="Social links">
+        {
+          socialLinks.map((link) => (
+            <li>
+              {link.external ? (
+                <a href={link.href} target="_blank" rel="noreferrer">
+                  <Icon name={link.icon} />
+                  {link.label}
+                  <span class="ext-mark" aria-hidden="true">↗</span>
+                  <span class="sr-only"> (opens in new tab)</span>
+                </a>
+              ) : (
+                <a href={link.href}>
+                  <Icon name={link.icon} />
+                  {link.label}
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="hero__scene" data-hero-scene aria-hidden="true">
+      <div class="hero-scene__fallback">
+        <img
+          src="/hero-desk-poster.webp"
+          alt=""
+          width="892"
+          height="928"
+          loading="lazy"
+          decoding="async"
+          onerror="this.remove()"
+        />
+      </div>
+    </div>
+  </div>
+</section>

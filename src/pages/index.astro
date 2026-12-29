@@ -1,0 +1,58 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import Experience from "../components/Experience.astro";
+import Projects from "../components/Projects.astro";
+import Awards from "../components/Awards.astro";
+import Skills from "../components/Skills.astro";
+import Education from "../components/Education.astro";
+import Contact from "../components/Contact.astro";
+import { site, skills } from "../data/profile";
+
+const title = "Sean Cabahug — Software Engineer & Full-Stack Developer in Arizona";
+const description = site.description;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  url: `${site.url}/`,
+  jobTitle: site.role,
+  description: site.description,
+  email: `mailto:${site.email}`,
+  worksFor: {
+    "@type": "Organization",
+    name: site.employer,
+  },
+  alumniOf: [
+    { "@type": "CollegeOrUniversity", name: "Arizona State University" },
+    { "@type": "CollegeOrUniversity", name: "Estrella Mountain Community College" },
+  ],
+  homeLocation: {
+    "@type": "Place",
+    address: {
+      "@type": "PostalAddress",
+      addressRegion: "AZ",
+      addressCountry: "US",
+    },
+  },
+  sameAs: [site.github, site.linkedin],
+  knowsAbout: skills.flatMap((group) => group.items),
+};
+---
+
+<BaseLayout title={title} description={description} ogType="profile" jsonLd={jsonLd}>
+  <Hero />
+  <Experience />
+  <Projects />
+  <Awards />
+  <Skills />
+  <Education />
+  <Contact />
+</BaseLayout>
+
+<script>
+  import { initHeroScene } from "../scripts/hero-scene";
+
+  initHeroScene();
+</script>

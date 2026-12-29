@@ -1,0 +1,35 @@
+---
+import { awards } from "../data/profile";
+import ExternalLink from "./ExternalLink.astro";
+import SectionHead from "./SectionHead.astro";
+---
+
+<section id="awards" class="section" aria-labelledby="awards-title">
+  <div class="container">
+    <SectionHead eyebrow="03 / AWARDS" title="Awards" id="awards-title" />
+
+    <ol class="ledger" role="list">
+      {
+        awards.map((award) => (
+          <li class="ledger__row">
+            <p class="ledger__year">
+              <time datetime={award.year}>{award.year}</time>
+            </p>
+            <h3 class="ledger__event">{award.event}</h3>
+            <p class="ledger__result">{award.result}</p>
+            {(award.details || award.proof) && (
+              <div class="ledger__extra">
+                {award.details && <p class="ledger__details">{award.details}</p>}
+                {award.proof && (
+                  <p class="ledger__proof">
+                    <ExternalLink href={award.proof}>Proof</ExternalLink>
+                  </p>
+                )}
+              </div>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

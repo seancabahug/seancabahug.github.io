@@ -1,0 +1,31 @@
+---
+const pathname = Astro.url.pathname;
+const isHome = pathname === "/" || pathname === "/index.html";
+const anchor = (id: string) => (isHome ? `#${id}` : `/#${id}`);
+const homeHref = isHome ? "#top" : "/";
+---
+
+<header class="site-header">
+  <div class="container header__inner">
+    <a class="header__brand header__brand--mobile" href={homeHref} aria-label="Sean Cabahug — home">SC</a>
+    <a class="header__brand header__brand--desktop" href={homeHref}>SEAN CABAHUG</a>
+
+    <nav class="header__nav header__nav--mobile" aria-label="Primary">
+      <ul role="list">
+        <li><a href={anchor("projects")}>Work</a></li>
+        <li><a href={anchor("experience")}>Experience</a></li>
+        <li><a href={anchor("contact")}>Contact</a></li>
+      </ul>
+    </nav>
+
+    <nav class="header__nav header__nav--desktop" aria-label="Primary">
+      <ul role="list">
+        <li><a href={anchor("experience")}>Experience</a></li>
+        <li><a href={anchor("projects")}>Projects</a></li>
+        <li><a href={anchor("awards")}>Awards</a></li>
+        <li><a href={anchor("contact")}>Contact</a></li>
+        <li><a class="header__resume" href="/resume/">Résumé</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>

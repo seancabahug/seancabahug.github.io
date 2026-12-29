@@ -1,0 +1,199 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import DateRange from "../components/DateRange.astro";
+import ExternalLink from "../components/ExternalLink.astro";
+import {
+  site,
+  hero,
+  experience,
+  projects,
+  awards,
+  skills,
+  education,
+  certifications,
+} from "../data/profile";
+---
+
+<BaseLayout
+  title="Résumé — Sean Cabahug"
+  description="Résumé for Sean Cabahug, Software Engineer at State Farm and full-stack developer based in Arizona."
+  ogType="profile"
+>
+  <div class="resume container">
+    <div class="resume__toolbar no-print">
+      <a class="btn btn--primary" href={site.resumePdf} download>Download PDF</a>
+      <button class="btn" type="button" data-print>Print / Save as PDF</button>
+    </div>
+
+    <article class="resume__doc" aria-labelledby="resume-name">
+      <header class="resume__head">
+        <p class="eyebrow">RÉSUMÉ</p>
+        <h1 id="resume-name">{site.name}</h1>
+        <p class="resume__role">Software Engineer at State Farm · Full-Stack Developer · Arizona</p>
+        <ul class="resume__contact" role="list">
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><ExternalLink href={site.github}>github.com/seancabahug</ExternalLink></li>
+          <li><ExternalLink href={site.linkedin}>linkedin.com/in/sean-cabahug</ExternalLink></li>
+          <li>Arizona</li>
+        </ul>
+        <p class="resume__summary">{hero.lede}</p>
+      </header>
+
+      <section class="resume__section" aria-labelledby="resume-experience">
+        <h2 id="resume-experience">Experience</h2>
+        <ol class="resume-list" role="list">
+          {
+            experience.map((entry) => (
+              <li class="resume-entry">
+                <div class="resume-entry__head">
+                  <h3 class="resume-entry__role">
+                    {entry.role} <span class="resume-entry__org">— {entry.company}</span>
+                  </h3>
+                  <p class="resume-entry__dates">
+                    {entry.periods.map((period, index) => (
+                      <>
+                        {index > 0 && <span> · </span>}
+                        <DateRange period={period} />
+                      </>
+                    ))}
+                    {entry.current && <span class="timeline__current">Current</span>}
+                  </p>
+                </div>
+                {entry.bullets.length > 0 && (
+                  <ul class="resume-bullets" role="list">
+                    {entry.bullets.map((bullet) => (
+                      <li>{bullet}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="resume__section" aria-labelledby="resume-projects">
+        <h2 id="resume-projects">Selected projects</h2>
+        <ol class="resume-list" role="list">
+          {
+            projects.map((project) => (
+              <li class="resume-entry">
+                <div class="resume-entry__head">
+                  <h3 class="resume-entry__role">{project.name}</h3>
+                  <p class="resume-entry__dates">{project.tech.join(" · ")}</p>
+                </div>
+                <p class="resume-entry__desc">{project.description}</p>
+                {project.award && (
+                  <p class="resume-entry__award">
+                    {project.award.label}
+                    {project.award.proof && (
+                      <>
+                        {" · "}
+                        <ExternalLink href={project.award.proof}>Proof</ExternalLink>
+                      </>
+                    )}
+                  </p>
+                )}
+                <p class="resume-entry__links">
+                  {project.repo && <ExternalLink href={project.repo}>GitHub</ExternalLink>}
+                  {project.live && (
+                    <>
+                      {" · "}
+                      <ExternalLink href={project.live}>Live demo</ExternalLink>
+                    </>
+                  )}
+                  {project.watch && (
+                    <>
+                      {" · "}
+                      <ExternalLink href={project.watch}>Watch demo</ExternalLink>
+                    </>
+                  )}
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="resume__section" aria-labelledby="resume-awards">
+        <h2 id="resume-awards">Awards</h2>
+        <ol class="resume-list" role="list">
+          {
+            awards.map((award) => (
+              <li class="resume-entry resume-entry--row">
+                <p class="resume-entry__dates">
+                  <time datetime={award.year}>{award.year}</time>
+                </p>
+                <div>
+                  <p class="resume-entry__award">
+                    <strong>{award.event}</strong> — {award.result}
+                  </p>
+                  {award.details && <p class="resume-entry__desc">{award.details}</p>}
+                  {award.proof && (
+                    <p class="resume-entry__links">
+                      <ExternalLink href={award.proof}>Proof</ExternalLink>
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="resume__section" aria-labelledby="resume-skills">
+        <h2 id="resume-skills">Skills</h2>
+        <dl class="resume-skills">
+          {
+            skills.map((group) => (
+              <div class="resume-skills__row">
+                <dt>{group.title}</dt>
+                <dd>{group.items.join(", ")}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="resume__section" aria-labelledby="resume-education">
+        <h2 id="resume-education">Education &amp; certifications</h2>
+        <ol class="resume-list" role="list">
+          {
+            education.map((item) => (
+              <li class="resume-entry resume-entry--row">
+                <p class="resume-entry__dates">
+                  <DateRange period={item.periods[0]!} />
+                </p>
+                <div>
+                  <p class="resume-entry__award">
+                    <strong>{item.credential}</strong> — {item.school}
+                  </p>
+                  {item.note && <p class="resume-entry__desc">{item.note}</p>}
+                </div>
+              </li>
+            ))
+          }
+          {
+            certifications.map((cert) => (
+              <li class="resume-entry resume-entry--row">
+                <p class="resume-entry__dates">
+                  Issued <time datetime={cert.issued}>{cert.issuedLabel}</time>
+                </p>
+                <div>
+                  <p class="resume-entry__award">
+                    <strong>{cert.name}</strong>
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+    </article>
+  </div>
+</BaseLayout>
+
+<script>
+  const printButton = document.querySelector<HTMLButtonElement>("[data-print]");
+  printButton?.addEventListener("click", () => window.print());
+</script>

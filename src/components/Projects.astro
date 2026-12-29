@@ -1,0 +1,91 @@
+---
+import { projects } from "../data/profile";
+import ExternalLink from "./ExternalLink.astro";
+import SectionHead from "./SectionHead.astro";
+---
+
+<section id="projects" class="section" aria-labelledby="projects-title">
+  <div class="container">
+    <SectionHead eyebrow="02 / SELECTED PROJECTS" title="Selected projects" id="projects-title" />
+
+    <div class="projects__grid">
+      {
+        projects.map((project, index) => (
+          <article class="project-card" aria-labelledby={`project-title-${project.id}`}>
+            <div class="project-card__top">
+              <span class="project-card__num" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              {project.award && (
+                <p class="project-card__award">
+                  {project.award.label}
+                  {project.award.proof && (
+                    <>
+                      {" "}
+                      <ExternalLink class="project-card__proof" href={project.award.proof}>
+                        Proof
+                      </ExternalLink>
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+
+            <h3 class="project-card__name" id={`project-title-${project.id}`}>
+              {project.name}
+            </h3>
+            <p class="project-card__desc">{project.description}</p>
+
+            <ul class="tech-list" role="list" aria-label={`Technologies used in ${project.name}`}>
+              {project.tech.map((tech) => (
+                <li>{tech}</li>
+              ))}
+            </ul>
+
+            <ul class="project-card__links" role="list">
+              {project.repo && (
+                <li>
+                  <ExternalLink href={project.repo}>GitHub</ExternalLink>
+                </li>
+              )}
+              {project.live && (
+                <li>
+                  <ExternalLink href={project.live}>Live demo</ExternalLink>
+                </li>
+              )}
+              {project.watch && (
+                <li>
+                  <ExternalLink href={project.watch}>Watch demo</ExternalLink>
+                </li>
+              )}
+            </ul>
+
+            {project.demo && (
+              <details class="demo">
+                <summary>
+                  Play demo<span class="sr-only"> of {project.name}</span>
+                </summary>
+                <div class="demo__body">
+                  <video
+                    controls
+                    playsinline
+                    preload="metadata"
+                    poster={project.demo.poster}
+                    width="1280"
+                    height="720"
+                    aria-label={`${project.name} demo — silent screen recording`}
+                  >
+                    <source src={project.demo.src} type="video/mp4" />
+                    Your browser does not support the video element.{" "}
+                    <a href={project.demo.src}>Download the {project.name} demo (MP4)</a>.
+                  </video>
+                  <p class="demo__note">Silent screen recording — visual demo, no audio.</p>
+                </div>
+              </details>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,55 @@
+---
+import { education, certifications } from "../data/profile";
+import DateRange from "./DateRange.astro";
+import SectionHead from "./SectionHead.astro";
+---
+
+<section id="education" class="section" aria-labelledby="education-title">
+  <div class="container">
+    <SectionHead
+      eyebrow="05 / EDUCATION & CERTIFICATIONS"
+      title="Education & certifications"
+      id="education-title"
+    />
+
+    <div class="edu__grid">
+      <div class="edu__col">
+        <h3 class="edu__heading">Education</h3>
+        <ol class="edu__list" role="list">
+          {
+            education.map((item) => (
+              <li class="edu__item">
+                <div class="edu__main">
+                  <h4 class="edu__credential">{item.credential}</h4>
+                  <p class="edu__school">{item.school}</p>
+                  {item.note && <p class="edu__note">{item.note}</p>}
+                </div>
+                <p class="edu__date">
+                  <DateRange period={item.periods[0]!} />
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div class="edu__col">
+        <h3 class="edu__heading">Certifications</h3>
+        <ol class="edu__list" role="list">
+          {
+            certifications.map((cert) => (
+              <li class="edu__item">
+                <div class="edu__main">
+                  <h4 class="edu__credential">{cert.name}</h4>
+                  <p class="edu__school">
+                    Issued <time datetime={cert.issued}>{cert.issuedLabel}</time>
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

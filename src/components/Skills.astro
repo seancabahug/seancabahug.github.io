@@ -1,0 +1,25 @@
+---
+import { skills } from "../data/profile";
+import SectionHead from "./SectionHead.astro";
+---
+
+<section id="skills" class="section" aria-labelledby="skills-title">
+  <div class="container">
+    <SectionHead eyebrow="04 / SKILLS" title="Skills" id="skills-title" />
+
+    <div class="skills__grid">
+      {
+        skills.map((group) => (
+          <div class="skill-group">
+            <h3 class="skill-group__title">{group.title}</h3>
+            <ul class="skill-list" role="list">
+              {group.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

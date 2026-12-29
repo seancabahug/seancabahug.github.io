@@ -1,0 +1,22 @@
+---
+import ExternalLink from "./ExternalLink.astro";
+import { site } from "../data/profile";
+
+const pathname = Astro.url.pathname;
+const isHome = pathname === "/" || pathname === "/index.html";
+const topHref = isHome ? "#top" : "#main";
+---
+
+<footer class="site-footer">
+  <div class="container footer__inner">
+    <p class="footer__copy">{site.copyright}</p>
+    <nav class="footer__nav" aria-label="Footer">
+      <ul role="list">
+        <li><ExternalLink href={site.github}>GitHub</ExternalLink></li>
+        <li><ExternalLink href={site.linkedin}>LinkedIn</ExternalLink></li>
+        <li><a href="/resume/">Résumé</a></li>
+        <li><a href={topHref}>Back to top</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
