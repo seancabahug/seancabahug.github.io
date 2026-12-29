@@ -18,14 +18,51 @@ export interface HomelabBeforeAfter {
   after: string;
 }
 
+export interface HomelabHighlightPoint {
+  title: string;
+  text: string;
+}
+
 export const homelab = {
   name: "Homelab Revamp",
   subtitle: "Segmented, infrastructure-as-code home datacenter",
   eyebrow: "FEATURED INFRASTRUCTURE PROJECT · 2026",
   summary:
-    "A two-node Proxmox VE homelab rebuilt as a zone-segmented, infrastructure-as-code platform. The revamp replaces ad-hoc configuration with OpenTofu, Ansible, SOPS-encrypted secrets, OPNsense firewalling, BIND9 DNS with RPZ filtering, Caddy TLS/reverse proxies, WireGuard admin access, central Portainer management, and verified restic backups.",
+    "I rebuilt my two-node Proxmox homelab from a flat, hand-managed LAN into a segmented, infrastructure-as-code platform — with isolated network zones, automated DNS and TLS, encrypted backups, and a tested path for every change.",
   context:
-    "The cluster runs self-hosted game servers, Jellyfin media, a usenet/arr stack, internal dashboards, and supporting services across a compact Dell Optiplex node and a QuickSync-capable HP ProDesk node. The old flat-LAN setup had grown organically: an unauthenticated Docker API was reachable on TCP 2375, duplicate proxy and Portainer instances had accumulated, disks were under pressure, DNS and firewall rules were hand-managed, and there were no cluster backup jobs. The revamp treats the whole estate as a designed, testable system: clear network trust boundaries, declarative infrastructure, encrypted secrets, automated delivery checks, and a restore path that has actually been exercised.",
+    "The cluster runs self-hosted game servers, Jellyfin media, a media automation stack, internal dashboards, and supporting services across a compact Dell Optiplex node and a QuickSync-capable HP ProDesk node. The old flat-LAN setup had grown organically: an unauthenticated Docker API was reachable on TCP 2375, duplicate proxy and Portainer instances had accumulated, disks were under pressure, DNS and firewall rules were hand-managed, and there were no cluster backup jobs. The revamp treats the whole estate as a designed, testable system: clear network trust boundaries, declarative infrastructure, encrypted secrets, automated delivery checks, and a restore path that has actually been exercised.",
+  startingPoints: [
+    {
+      title: "Everything shared one network",
+      text: "Internet-facing apps and internal management lived on the same flat LAN, with permissive firewall rules and an unauthenticated Docker API exposed on TCP 2375.",
+    },
+    {
+      title: "Configuration was hand-edited",
+      text: "Guests, DNS, proxies, and firewall rules drifted manually, with duplicate Nginx Proxy Manager and Portainer instances doing overlapping jobs.",
+    },
+    {
+      title: "There was no real safety net",
+      text: "No cluster backup jobs existed, disks were running full, and there was no tested way to rebuild or restore the environment.",
+    },
+  ] satisfies HomelabHighlightPoint[],
+  wins: [
+    {
+      title: "Safer by default",
+      text: "Five routed zones put the internet-facing apps in a DMZ, keep management off-limits from the DMZ, and replace broad access with a short, explicit firewall matrix.",
+    },
+    {
+      title: "Reproducible, not hand-built",
+      text: "OpenTofu, Ansible, and SOPS-encrypted secrets define the estate as code, with CI validation and a daily drift check watching for changes.",
+    },
+    {
+      title: "Backups that have been proven",
+      text: "Encrypted restic backups run on a schedule with application-aware dumps, a monthly integrity check, a quarterly restore drill, and whole-guest vzdump snapshots.",
+    },
+    {
+      title: "Tested before rollout",
+      text: "Every phase ran end-to-end against disposable Proxmox and OPNsense replicas first — including firewall behaviour, WireGuard routing, restic restore, and real game-world recovery.",
+    },
+  ] satisfies HomelabHighlightPoint[],
   role: "Sole architect and implementer — network design, Proxmox/OPNsense/Cloudflare/IaC implementation, Ansible roles, backups, testing, and documentation",
   timeline: "2026",
   platform: "Two-node Proxmox VE 9.x cluster · Debian 13 guests · OPNsense 26.7 · TP-Link ER605 gateway",
@@ -83,16 +120,16 @@ export const homelab = {
     {
       name: "LAN",
       tag: "native",
-      role: "Gateway, DHCP, family/admin devices",
+      role: "Gateway, DHCP, admin devices",
       tone: "lan",
-      services: ["TP-Link ER605 gateway + DHCP", "Admin workstations", "Static route into the routed estate"],
+      services: ["Gateway + DHCP", "Admin devices", "Route to segmented estate"],
     },
     {
       name: "MGMT",
       tag: "VLAN 10",
       role: "Hypervisors and edge firewall only",
       tone: "mgmt",
-      services: ["Proxmox node management", "OPNsense management", "No DMZ path in"],
+      services: ["Proxmox management", "OPNsense management", "No DMZ access"],
     },
     {
       name: "SVC",
@@ -100,11 +137,11 @@ export const homelab = {
       role: "Internal services and management plane",
       tone: "svc",
       services: [
-        "DNS server · BIND9 + RPZ",
-        "Internal proxy · Caddy",
-        "WireGuard gateway · wg-easy",
+        "BIND9 DNS + RPZ",
+        "Internal Caddy proxy",
+        "WireGuard admin VPN",
         "Central Portainer server",
-        "Docker app host / Homepage / dashboard / downloads / NAS",
+        "App hosts, dashboards, downloads, NAS",
       ],
     },
     {
@@ -112,14 +149,14 @@ export const homelab = {
       tag: "VLAN 30",
       role: "Internet-facing workloads, isolated from MGMT",
       tone: "dmz",
-      services: ["Public apps host · Pterodactyl panel/Wings, public Caddy, frpc", "Game host · Wings game servers", "Jellyfin · QuickSync transcode LXC"],
+      services: ["Pterodactyl panel + Wings", "Public Caddy + relay client", "Jellyfin with QuickSync"],
     },
     {
       name: "WG-ADMIN",
       tag: "tunnel",
       role: "Administrative split-tunnel VPN",
       tone: "wg",
-      services: ["wg-easy peer UI + API", "Split-tunnel routes to all zones + LAN", "DNS via BIND9 server"],
+      services: ["wg-easy admin peers", "Reach all zones + LAN", "DNS through BIND9"],
     },
   ] satisfies HomelabZone[],
   pillars: [
@@ -162,7 +199,7 @@ export const homelab = {
         "A compact two-node cluster hosts game servers, media, downloads, dashboards, and the management plane with role-based placement.",
       points: [
         "Proxmox VE 9.x on the primary node (Dell Optiplex 3060 SFF, ~23 GiB RAM) and the QuickSync node (HP ProDesk 600 G5, i9-9900 QuickSync, ~63 GiB RAM, NVMe + 3 TB HDD).",
-        "Workloads: Pterodactyl panel/Wings game hosting, Jellyfin with QuickSync passthrough and read-only NFS media, usenet/arr downloads, Homepage, Homelab Diagram dashboard, CouchDB, Portainer, and supporting Docker guests.",
+        "Workloads: Pterodactyl panel/Wings game hosting, Jellyfin with QuickSync passthrough and read-only NFS media, media automation downloads, Homepage, Homelab Diagram dashboard, CouchDB, Portainer, and supporting Docker guests.",
         "Central Portainer management via TLS agents on each Docker host, replacing duplicate servers and closing remote Docker API exposure.",
         "WireGuard admin access through wg-easy in an unprivileged LXC with nesting; split tunnel covers the whole routed estate and LAN, with DNS served by the BIND9 server.",
       ],

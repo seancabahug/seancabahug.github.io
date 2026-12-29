@@ -50,57 +50,44 @@ const jsonLd = {
         </div>
       </header>
 
-      <section class="case-study__section" aria-labelledby="context-title">
+      <section class="case-study__section" aria-labelledby="start-title">
         <div class="case-study__section-head">
-          <p class="eyebrow">01 / CONTEXT</p>
-          <h2 id="context-title">From an ad-hoc cluster to a designed estate</h2>
+          <p class="eyebrow">01 / THE STARTING POINT</p>
+          <h2 id="start-title">What needed fixing</h2>
         </div>
-        <p class="case-study__prose">{h.context}</p>
+        <div class="points">
+          {
+            h.startingPoints.map((point, index) => (
+              <div class="point">
+                <span class="point__num">{String(index + 1).padStart(2, "0")}</span>
+                <h3>{point.title}</h3>
+                <p>{point.text}</p>
+              </div>
+            ))
+          }
+        </div>
+      </section>
 
-        <dl class="glance">
-          <div class="glance__row">
-            <dt>Role</dt>
-            <dd>{h.role}</dd>
-          </div>
-          <div class="glance__row">
-            <dt>Timeline</dt>
-            <dd>{h.timeline}</dd>
-          </div>
-          <div class="glance__row">
-            <dt>Platform</dt>
-            <dd>{h.platform}</dd>
-          </div>
-          <div class="glance__row">
-            <dt>Delivery</dt>
-            <dd>OpenTofu · Ansible · SOPS + age · GitHub Actions CI/drift · local E2E harness</dd>
-          </div>
-        </dl>
-
-        <div class="table-wrap" role="region" aria-label="Before and after the revamp" tabindex="0">
-          <table class="before-after">
-            <thead>
-              <tr>
-                <th scope="col">Area</th>
-                <th scope="col">Before</th>
-                <th scope="col">After</th>
-              </tr>
-            </thead>
-            <tbody>
-              {h.beforeAfter.map((row) => (
-                <tr>
-                  <th scope="row">{row.area}</th>
-                  <td>{row.before}</td>
-                  <td class="before-after__after">{row.after}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <section class="case-study__section" aria-labelledby="wins-title">
+        <div class="case-study__section-head">
+          <p class="eyebrow">02 / WHAT CHANGED</p>
+          <h2 id="wins-title">The revamp in four outcomes</h2>
+        </div>
+        <div class="wins">
+          {
+            h.wins.map((win) => (
+              <div class="win">
+                <h3>{win.title}</h3>
+                <p>{win.text}</p>
+              </div>
+            ))
+          }
         </div>
       </section>
 
       <section class="case-study__section" aria-labelledby="architecture-title">
         <div class="case-study__section-head">
-          <p class="eyebrow">02 / FINISHED ARCHITECTURE</p>
+          <p class="eyebrow">03 / THE NEW ARCHITECTURE</p>
           <h2 id="architecture-title">Five zones, clear trust boundaries</h2>
         </div>
         <p class="case-study__prose">
@@ -138,8 +125,8 @@ const jsonLd = {
 
       <section class="case-study__section" aria-labelledby="delivery-title">
         <div class="case-study__section-head">
-          <p class="eyebrow">03 / DELIVERY APPROACH</p>
-          <h2 id="delivery-title">{h.highlight.title}</h2>
+          <p class="eyebrow">04 / HOW IT WAS DELIVERED</p>
+          <h2 id="delivery-title">Built as code, proven before rollout</h2>
         </div>
         <div class="highlight-panel">
           <p class="case-study__prose">{h.highlight.summary}</p>
@@ -168,52 +155,106 @@ const jsonLd = {
         </div>
       </section>
 
-      <section class="case-study__section" aria-labelledby="pillars-title">
+      <section class="case-study__section" aria-labelledby="appendix-title">
         <div class="case-study__section-head">
-          <p class="eyebrow">04 / HOW IT FITS TOGETHER</p>
-          <h2 id="pillars-title">Every layer of the revamp</h2>
+          <p class="eyebrow">05 / DEEP DIVE</p>
+          <h2 id="appendix-title">Optional technical detail</h2>
         </div>
-        <div class="pillars">
-          {
-            h.pillars.map((pillar, index) => (
-              <details class="pillar" open={index === 0}>
-                <summary>
-                  <span class="pillar__num">{String(index + 1).padStart(2, "0")}</span>
-                  <span class="pillar__title">{pillar.title}</span>
-                </summary>
-                <div class="pillar__body">
-                  <p>{pillar.summary}</p>
-                  <ul role="list">
-                    {pillar.points.map((point) => (
-                      <li>{point}</li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-            ))
-          }
-        </div>
-      </section>
+        <p class="case-study__prose">
+          That is the short version. Open the appendix for the full before/after comparison, detailed layer-by-layer
+          notes, hardware specifications, and the complete stack.
+        </p>
 
-      <section class="case-study__section" aria-labelledby="hardware-title">
-        <div class="case-study__section-head">
-          <p class="eyebrow">05 / HARDWARE & STACK</p>
-          <h2 id="hardware-title">Compact hardware, serious platform</h2>
-        </div>
-        <div class="hardware">
-          {
-            h.hardware.map((item) => (
-              <div class="hardware__item">
-                <h3>{item.name}</h3>
-                <p>{item.specs}</p>
+        <details class="appendix">
+          <summary>
+            <span class="appendix__title">Open technical appendix</span>
+            <span class="appendix__hint">Before/after table · six layer notes · hardware & stack</span>
+          </summary>
+          <div class="appendix__body">
+            <h3>Before vs. after</h3>
+            <div class="table-wrap" role="region" aria-label="Before and after the revamp" tabindex="0">
+              <table class="before-after">
+                <thead>
+                  <tr>
+                    <th scope="col">Area</th>
+                    <th scope="col">Before</th>
+                    <th scope="col">After</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {h.beforeAfter.map((row) => (
+                    <tr>
+                      <th scope="row">{row.area}</th>
+                      <td>{row.before}</td>
+                      <td class="before-after__after">{row.after}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <h3>At a glance</h3>
+            <dl class="glance">
+              <div class="glance__row">
+                <dt>Role</dt>
+                <dd>{h.role}</dd>
               </div>
-            ))
-          }
-        </div>
-        <ul class="tech-list stack-list" role="list" aria-label="Technology stack">
-          {h.stack.map((item) => <li>{item}</li>)}
-        </ul>
-        <p class="case-study__attribution">{h.privacyNote} Source repository is private; the architecture and delivery practices are summarized here.</p>
+              <div class="glance__row">
+                <dt>Timeline</dt>
+                <dd>{h.timeline}</dd>
+              </div>
+              <div class="glance__row">
+                <dt>Platform</dt>
+                <dd>{h.platform}</dd>
+              </div>
+              <div class="glance__row">
+                <dt>Delivery</dt>
+                <dd>OpenTofu · Ansible · SOPS + age · GitHub Actions CI/drift · local E2E harness</dd>
+              </div>
+            </dl>
+
+            <h3>How every layer works</h3>
+            <div class="pillars">
+              {
+                h.pillars.map((pillar, index) => (
+                  <details class="pillar" open={index === 0}>
+                    <summary>
+                      <span class="pillar__num">{String(index + 1).padStart(2, "0")}</span>
+                      <span class="pillar__title">{pillar.title}</span>
+                    </summary>
+                    <div class="pillar__body">
+                      <p>{pillar.summary}</p>
+                      <ul role="list">
+                        {pillar.points.map((point) => (
+                          <li>{point}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </details>
+                ))
+              }
+            </div>
+
+            <h3>Hardware &amp; stack</h3>
+            <div class="hardware">
+              {
+                h.hardware.map((item) => (
+                  <div class="hardware__item">
+                    <h4>{item.name}</h4>
+                    <p>{item.specs}</p>
+                  </div>
+                ))
+              }
+            </div>
+            <ul class="tech-list stack-list" role="list" aria-label="Technology stack">
+              {h.stack.map((item) => <li>{item}</li>)}
+            </ul>
+
+            <p class="case-study__attribution">
+              {h.privacyNote} Source repository is private; the architecture and delivery practices are summarized here.
+            </p>
+          </div>
+        </details>
       </section>
 
       <a class="case-study__back case-study__back--bottom" href="/#projects">
@@ -337,6 +378,122 @@ const jsonLd = {
     max-width: 76ch;
     color: var(--muted);
     line-height: 1.7;
+  }
+
+  .points,
+  .wins {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .point,
+  .win {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .point__num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--coral);
+  }
+
+  .point h3,
+  .win h3 {
+    margin-top: 6px;
+    font-size: 21px;
+    line-height: 1.25;
+  }
+
+  .point p,
+  .win p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .appendix {
+    margin-top: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .appendix > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    min-height: 64px;
+    padding: 18px 20px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .appendix > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .appendix > summary::after {
+    content: "+";
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    line-height: 1;
+    color: var(--amber);
+  }
+
+  .appendix[open] > summary::after {
+    content: "−";
+  }
+
+  .appendix__title {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .appendix__hint {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .appendix__body {
+    padding: 8px 20px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .appendix__body > h3 {
+    margin-top: 28px;
+    margin-bottom: 12px;
+    font-size: 22px;
+    line-height: 1.25;
+    color: var(--peach);
+  }
+
+  .appendix__body > .table-wrap {
+    margin-top: 0;
+  }
+
+  .appendix__body > .glance {
+    margin-top: 0;
+  }
+
+  .appendix__body > .pillars {
+    margin-top: 0;
+  }
+
+  .appendix__body > .hardware {
+    margin-top: 0;
   }
 
   .glance {
@@ -676,7 +833,7 @@ const jsonLd = {
     border-top: 1px solid var(--border);
   }
 
-  .hardware__item h3 {
+  .hardware__item h4 {
     font-size: 20px;
     line-height: 1.25;
   }
@@ -709,6 +866,14 @@ const jsonLd = {
   @media (min-width: 640px) {
     .metrics {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .points {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .wins {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .zones {

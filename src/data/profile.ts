@@ -225,14 +225,6 @@ export const projects: Project[] = [
     repo: "https://github.com/seancabahug/rust-chip8",
   },
   {
-    id: "midifuc",
-    name: "midifuc",
-    description:
-      "MIDI-based programming language inspired by Brainfuck, with a Rust interpreter that reads programs from MIDI tracks and emphasizes musicality over functionality.",
-    tech: ["Rust", "MIDI"],
-    repo: "https://github.com/seancabahug/midifuc",
-  },
-  {
     id: "prcpt",
     name: "PRCPT",
     description: "A creatively designed website for a fictitious glasses company.",
